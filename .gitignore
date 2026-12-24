@@ -1,0 +1,6 @@
+.dev.vars*
+.env*
+clips/
+node_modules/
+dist/
+.wrangler/

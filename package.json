@@ -1,0 +1,31 @@
+{
+  "name": "nilai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "node --test test/*.test.ts",
+    "db": "wrangler d1 migrations apply nilai --local",
+    "spike": "node --env-file=.dev.vars scripts/spike.ts",
+    "chat-check": "node --env-file=.dev.vars scripts/chat-check.ts",
+    "phrases": "node --env-file=.dev.vars scripts/make-phrases.ts",
+    "audio": "node --env-file=.dev.vars scripts/make-audio.ts"
+  },
+  "dependencies": {
+    "@fontsource/hind-madurai": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}

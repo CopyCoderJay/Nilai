@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nilai design system</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../src/styles/tokens.css">
+<link rel="stylesheet" href="../src/styles/ui.css">
+<style>
+body { margin: 0; }
+.doc { max-width: 1240px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: var(--s8); align-items: center; }
+.intro__text { display: grid; gap: var(--s5); max-width: 38rem; }
+.intro h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.1; }
+.steps { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.steps .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.phone { width: 100%; max-width: 390px; height: 780px; border: 1px solid var(--line); border-radius: 40px; overflow: hidden auto; background: var(--paper); }
+#phone > .screen { min-height: 778px; }
+section.part { margin-top: var(--s8); display: grid; gap: var(--s5); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4); }
+.swatch i { display: block; height: 88px; border-radius: var(--r-row); border: 1px solid var(--line); margin-bottom: var(--s2); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--s6); align-items: start; }
+.stack { display: grid; gap: var(--s4); justify-items: start; }
+.stack > .notice, .stack > .btn--main { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: var(--s5); align-items: center; }
+.kolam-box { max-width: 220px; width: 100%; }
+@media (max-width: 860px) {
+  .doc { padding: var(--s5) var(--s4) var(--s7); }
+  .intro { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+  .phone { margin: 0 auto; }
+}
+</style>
+</head>
+<body class="nilai">
+<main class="doc">
+  <div class="intro">
+    <div class="intro__text">
+      <h1 class="head">Quest received.</h1>
+      <p>Nilai is a System for real life. It calls you to study, tests you on your own notes, counts your reps and levels you up.</p>
+      <p class="quiet">This is a clickable design. Everything in it is sample content. Nothing is recorded and no call is made.</p>
+      <div class="steps" id="steps" role="group" aria-label="Choose a screen"></div>
+    </div>
+    <div class="phone" id="phone" aria-label="Nilai app preview"></div>
+  </div>
+
+  <section class="part">
+    <h2 class="head">The kolam is the System's face</h2>
+    <p class="quiet" style="max-width:62ch">A kolam is drawn fresh at the doorstep each morning, a line looping around dots. Here each dot is one task for the day, and finishing it draws its loop. The pattern grows as the System does.</p>
+    <div class="pair" id="stages"></div>
+  </section>
+
+  <section class="part">
+    <h2 class="head">When the System speaks, a window opens</h2>
+    <p class="quiet" style="max-width:62ch">It is the only sharp, dark surface in the app. Everything soft and white belongs to you.</p>
+    <div class="pair">
+      <div class="window"><h3 class="title">Quest complete</h3><p>10 questions answered.</p><p class="gain">20 XP, Memory +1</p></div>
+      <div class="window"><h3 class="title">New title</h3><p>Never missed a call</p><p class="quiet">7 calls answered in a row</p></div>
+      <div class="window"><h3 class="title">Recovery quest</h3><p>Yesterday was missed. Answer your 3 weakest questions before 9 PM.</p><p class="gain">Your streak stays</p></div>
+    </div>
+  </section>
+
+  <section class="part"><h2 class="head">Colour</h2><div class="swatches" id="swatches"></div></section>
+
+  <section class="part">
+    <h2 class="head">Type</h2>
+    <div class="pair">
+      <div class="stack"><p class="voice" lang="ta">மணி ஏழாச்சு. Start பண்ணலாமா?</p><p class="quiet">Voice, 26 to 34 px. Hind Madurai carries Tamil because Poppins has no Tamil letters.</p></div>
+      <div class="stack"><p class="head">Finish chapter 3</p><p class="quiet">Heading, 28 px, Poppins 600</p><p class="title">Today's boss</p><p class="quiet">Title, 20 px, Poppins 600</p><p>Current rises as voltage rises.</p><p class="quiet">Body, 16 px, Poppins 400</p></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2 class="head">Components</h2>
+    <div class="pair">
+      <div class="stack"><h3 class="title">Buttons</h3><button class="btn btn--main">Face the boss</button><button class="btn btn--soft">Hear it again</button><button class="btn btn--text">Stop</button><button class="btn btn--main" disabled>Finish a quest first</button></div>
+      <div class="stack"><h3 class="title">Microphone</h3><div class="row" id="mics"></div><p class="quiet">Ready, listening, thinking. The words beside it always say which.</p></div>
+      <div class="stack"><h3 class="title">When something goes wrong</h3>
+        <div class="notice notice--problem"><p class="label">I can't hear you</p><p>Move closer to your phone, or check that the microphone isn't muted.</p></div>
+        <div class="notice notice--problem"><p class="label">Your last answer didn't send</p><p>It's still on this phone.</p><button class="btn btn--text" style="justify-self:start">Send again</button></div>
+        <div class="notice"><p class="label">The voice is taking a while</p><p>The question is on screen, so you can keep going.</p></div></div>
+      <div class="stack"><h3 class="title">Loading and empty</h3><div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:60%"></div><div class="notice"><p class="label">No notes yet</p><p>Paste one chapter and the System will write your first questions.</p></div></div>
+    </div>
+  </section>
+</main>
+<script>
+const icon = {
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  wait: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'
+};
+/* Kolam: each dot is a cell. Finished neighbours join through a crossing, others close with an arc. */
+function kolam(radius, done, { speaking = false, fresh = -1, label } = {}) {
+  const C = 40, H = 20, gap = 3, L = 11, cells = [];
+  for (let y = -radius; y <= radius; y++) for (let x = -radius; x <= radius; x++) if (Math.abs(x) + Math.abs(y) <= radius) cells.push([x, y]);
+  const ring = ([x, y]) => Math.abs(x) + Math.abs(y), turn = ([x, y]) => (Math.atan2(x, y) + Math.PI * 2) % (Math.PI * 2);
+  cells.sort((a, b) => ring(a) - ring(b) || turn(b) - turn(a));
+  const drawn = new Set(cells.slice(0, done).map(String)), dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  let out = '';
+  cells.forEach(([x, y], n) => {
+    const cx = x * C, cy = y * C;
+    if (n < done) dirs.forEach((a, k) => {
+      const b = dirs[(k + 1) % 4], open = d => drawn.has(String([x + d[0], y + d[1]])), oa = open(a), ob = open(b);
+      const p = (d, o) => [cx + d[0] * (o ? H : H - gap), cy + d[1] * (o ? H : H - gap)], q = Math.SQRT1_2;
+      const ta = oa ? [(b[0] - a[0]) * q, (b[1] - a[1]) * q] : b, tb = ob ? [(b[0] - a[0]) * q, (b[1] - a[1]) * q] : [-a[0], -a[1]];
+      const A = p(a, oa), B = p(b, ob);
+      out += `<path pathLength="1"${n === fresh ? ' class="new"' : ''} d="M${A} C${A[0] + ta[0] * L},${A[1] + ta[1] * L} ${B[0] - tb[0] * L},${B[1] - tb[1] * L} ${B}"/>`;
+    });
+    out += `<circle cx="${cx}" cy="${cy}" r="3.2"${n < done ? '' : ' class="open"'}/>`;
+  });
+  const s = radius * C + H + 2;
+  return `<svg class="kolam" role="img" aria-label="${label || `${done} of ${cells.length} loops drawn`}" data-speaking="${speaking}" viewBox="${-s} ${-s} ${s * 2} ${s * 2}">${out}</svg>`;
+}
+const mic = (state, text) => `<button class="mic" data-state="${state}" data-act="mic" aria-label="${text}">${state === 'listening' ? icon.stop : state === 'thinking' ? icon.wait : icon.mic}</button>`;
+
+const quests = [
+  { name: '10 physics questions', stat: 'Memory', go: 'quiz' },
+  { name: '20 minutes of focus', stat: 'Focus', go: 'focus' },
+  { name: '15 squats', stat: 'Strength', go: 'body' }
+];
+const quiz = [
+  { q: "Ohm's law என்ன சொல்லுது? எப்போ அது உண்மை?", en: "What does Ohm's law say, and when is it true?", you: '"Voltage அதிகமானா current அதிகமாகும்."', mark: 'Partly right', tip: 'You missed one thing: the temperature must stay the same.', next: 'This one comes back tomorrow.' },
+  { q: 'Resistance-ஓட unit என்ன?', en: 'What is the unit of resistance?', you: '"Ohm."', mark: 'Right', tip: 'Short and correct.', next: 'You will see it again in 3 days.' }
+];
+const S = { screen: 'awaken', called: false, done: new Set(), q: 0, marked: false, boss: false, mic: 'ready', reps: 0, counting: false, fresh: -1, points: 3, level: 4, xp: 130, stats: { Memory: 12, Focus: 7, Strength: 5, Will: 9 } };
+const names = { awaken: 'Awakening', call: 'Study call', today: 'Daily quest', quiz: 'Recall', body: 'Workout', status: 'Status', level: 'Level up' };
+const micText = { ready: 'Tap to answer', listening: 'Listening. Tap when you finish', thinking: 'Marking your answer' };
+const face = (size, ...k) => `<div style="max-width:${size}px;width:100%;margin:0 auto">${kolam(...k)}</div>`;
+const loops = () => (S.called ? 1 : 0) + S.done.size;
+
+const screens = {
+  awaken: () => `<div class="screen screen--dawn"><div style="margin:var(--s5) 0">${face(170, 1, 1, { speaking: true, label: 'The System is awake' })}</div>
+    <div class="window"><h2 class="head">The System has found you.</h2><p>It will call you to study, test you on your own notes and count every rep.</p><p>It will not let you skip quietly.</p><p class="gain">Do you accept?</p></div>
+    <div class="screen__foot"><button class="btn btn--main" data-go="call">I accept</button><p class="quiet on-tint" style="text-align:center">Nilai is an AI. Sarvam processes your voice.</p></div></div>`,
+  call: () => `<div class="screen call"><p class="quiet" style="margin-top:var(--s5)">${S.called ? 'Nilai, on the call' : 'Incoming call, 7:00 PM'}</p><h2 class="head" style="margin-top:var(--s2)">${S.called ? '' : 'Nilai'}</h2>
+    <div style="margin:var(--s6) 0">${face(200, 1, S.called ? 1 : 0, { speaking: true, label: S.called ? 'The System is speaking' : 'Phone ringing' })}</div>
+    ${S.called ? `<div aria-live="polite"><p class="voice" lang="ta" style="font-size:var(--t-head)">Ohm's law நேத்து தப்பு. இன்னைக்கு முடிக்கலாமா?</p><p class="quiet" style="margin-top:var(--s3)">You got Ohm's law wrong yesterday. Shall we finish it today?</p></div>` : '<p>Physics, chapter 3</p>'}
+    <div class="screen__foot">${S.called ? '<button class="btn btn--answer" data-go="today">Start now</button>' : '<button class="btn btn--answer" data-act="answer">Answer</button>'}<button class="btn btn--ghost" data-go="today">Call me in 10 minutes</button></div></div>`,
+  today: () => { const n = S.done.size, all = n === 3; return `<div class="screen"><div class="bar"><h2 class="title">Today</h2><button class="btn btn--text" data-go="status">Level ${S.level}</button></div>
+    <div style="margin:var(--s2) 0 var(--s4)">${face(128, 1, loops(), { fresh: S.fresh, label: `${loops()} of 5 loops drawn today` })}</div>
+    <div class="window"><h3 class="title">${all ? 'Daily quest complete' : 'Daily quest'}</h3>
+      <ol class="quests">${quests.map((q, i) => { const d = S.done.has(i); return `<li class="quest" data-done="${d}"><span class="label">${q.name}</span>${d ? '<span class="gain">Done</span>' : `<button class="btn btn--window" data-act="start" data-i="${i}" aria-label="Start: ${q.name}">Start</button>`}</li>`; }).join('')}</ol>
+      <div class="window__foot"><span class="gain">60 XP, 3 stat points</span><span class="quiet">4 h left</span></div></div>
+    <div class="screen__foot"><div class="boss" style="width:100%"><h3 class="title">Boss: chapter 3, out loud</h3><button class="btn btn--main" data-act="boss" ${all ? '' : 'disabled'}>${all ? 'Face the boss' : `${3 - n} ${n === 2 ? 'quest' : 'quests'} to go`}</button></div></div></div>`; },
+  quiz: () => { const t = quiz[S.q], right = t.mark === 'Right'; return `<div class="screen"><div class="bar"><h2 class="title">${S.boss ? 'Boss, question' : 'Question'} ${S.q + 1} of 2</h2><button class="btn btn--text" data-go="today">Stop</button></div>
+    <div style="margin-top:var(--s6)"><p class="voice" lang="ta">${t.q}</p><p class="quiet" style="margin-top:var(--s3)">${t.en}</p></div>
+    ${S.marked ? `<div style="margin-top:var(--s5)"><p class="quiet">You said</p><p class="label">${t.you}</p></div><div class="window" style="margin-top:var(--s4)" role="status"><h3 class="title">${t.mark}</h3><p>${t.tip}</p><p class="${right ? 'gain' : 'quiet'}">${t.next}</p></div>
+    <div class="screen__foot"><button class="btn btn--main" data-act="next">${S.q ? 'Finish' : 'Next question'}</button><button class="btn btn--text">That's not what I said</button></div>`
+    : `<div class="screen__foot">${mic(S.mic, micText[S.mic])}<p class="label" aria-live="polite">${micText[S.mic]}</p></div>`}</div>`; },
+  body: () => { const end = S.reps === 15; return `<div class="screen"><div class="bar"><h2 class="title">Squats</h2><button class="btn btn--text" data-go="today">Stop</button></div>
+    <div style="margin:auto 0;text-align:center"><p class="count" role="timer" aria-label="${S.reps} of 15">${S.reps}</p><p class="title" style="margin-top:var(--s3)">${end ? 'All 15 done' : 'of 15'}</p></div>
+    <p class="quiet" style="text-align:center">${end ? 'Sit down and breathe for a minute.' : 'Go at the pace of the voice. Stop if anything hurts.'}</p>
+    <div class="screen__foot"><button class="btn btn--main" data-act="${end ? 'bodyDone' : 'count'}">${end ? 'Finish quest' : S.counting ? 'Pause' : S.reps ? 'Carry on' : 'Start counting'}</button></div></div>`; },
+  status: () => `<div class="screen"><div class="bar"><h2 class="title">Status</h2><button class="btn btn--text" data-go="today">Close</button></div>
+    <div class="window" style="margin-top:var(--s4)"><div style="display:grid;grid-template-columns:1fr 88px;gap:var(--s4);align-items:center"><div><h3 class="head">Level ${S.level}</h3><p class="gain">Never missed a call</p></div>${kolam(1, loops())}</div>
+      <div><div class="bar-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="${S.level * 50}" aria-valuenow="${S.xp}"><div class="bar-fill" style="transform:scaleX(${S.xp / (S.level * 50)})"></div></div><p class="quiet" style="margin-top:var(--s2)">${S.xp} of ${S.level * 50} XP</p></div>
+      <div class="stats">${Object.entries(S.stats).map(([k, v]) => `<div class="stat"><span class="label">${k}</span><b>${v}</b><button class="add" data-act="add" data-k="${k}" aria-label="Add a point to ${k}" ${S.points ? '' : 'hidden'}>+</button></div>`).join('')}</div>
+      <div class="window__foot"><span class="label" aria-live="polite">${S.points ? `${S.points} ${S.points === 1 ? 'point' : 'points'} to spend` : 'All points spent'}</span></div></div>
+    <p class="quiet" style="margin-top:var(--s5)">Every number here came from something you did. Points come from finishing all three daily quests.</p></div>`,
+  level: () => `<div class="screen screen--dawn"><div style="margin:var(--s4) 0 var(--s5)">${face(240, 2, 13, { speaking: true, label: 'Your kolam has grown to thirteen loops' })}</div>
+    <div class="window"><h2 class="head">Level 5</h2><p class="gain">Your System is now Arivu</p><p lang="ta">Ohm's law ரெண்டு தடவ தப்பு. இன்னைக்கு சரி.</p><p class="quiet">Ohm's law was wrong twice. Today you got it.</p></div>
+    <div class="screen__foot"><button class="btn btn--main" data-go="status">See your status</button></div></div>`
+};
+const $ = id => document.getElementById(id);
+function draw() {
+  $('phone').innerHTML = screens[S.screen]();
+  $('steps').innerHTML = Object.entries(names).map(([k, v]) => `<button class="btn btn--soft" data-go="${k}" aria-pressed="${k === S.screen}">${v}</button>`).join('');
+  S.fresh = -1;
+}
+let timer;
+const halt = () => { clearInterval(timer); S.counting = false; S.mic = 'ready'; };
+const go = s => { halt(); S.screen = s; draw(); $('phone').scrollTop = 0; };
+const finish = i => { S.done.add(i); S.fresh = loops() - 1; go('today'); };
+const act = {
+  answer() { S.called = true; draw(); },
+  start(b) { const i = +b.dataset.i; if (quests[i].go === 'focus') return finish(i); S.q = 0; S.marked = S.boss = false; S.reps = 0; go(quests[i].go); },
+  boss() { S.q = 0; S.marked = false; S.boss = true; go('quiz'); },
+  mic() {
+    if (S.mic === 'ready') S.mic = 'listening';
+    else if (S.mic === 'listening') { S.mic = 'thinking'; timer = setTimeout(() => { S.mic = 'ready'; S.marked = true; draw(); }, 700); }
+    draw();
+  },
+  next() { if (!S.q) { S.q = 1; S.marked = false; draw(); } else if (S.boss) { if (S.level === 4) { S.level = 5; S.xp = 40; } go('level'); } else finish(0); },
+  count() { if (S.counting) { halt(); return draw(); } S.counting = true; draw(); timer = setInterval(() => { S.reps++; if (S.reps === 15) halt(); draw(); }, 400); },
+  bodyDone() { finish(2); },
+  add(b) { if (S.points) { S.points--; S.stats[b.dataset.k]++; draw(); } }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.go) {
+    if (b.closest('#steps')) { S.q = 0; S.marked = S.boss = false; S.reps = 0; if (b.dataset.go === 'call') S.called = false; }
+    go(b.dataset.go);
+  } else if (b.dataset.act && b.closest('#phone')) {
+    const key = b.dataset.act + (b.dataset.k || ''); act[b.dataset.act](b);
+    [...document.querySelectorAll('#phone [data-act]')].find(x => x.dataset.act + (x.dataset.k || '') === key)?.focus({ preventScroll: true });
+  }
+});
+$('stages').innerHTML = [['Kural, voice', 'From level 1. Short and exact. Five loops: the call, three quests and a boss.', 1, 5], ['Arivu, wisdom', 'From level 5. Remembers your mistakes. Thirteen loops.', 2, 13], ['Thunai, companion', 'From level 10. Warm, and teases you a little. Twenty-five loops.', 3, 25]].map(([a, b, r, n]) => `<div class="stack"><div class="kolam-box">${kolam(r, n)}</div><h3 class="title">${a}</h3><p class="quiet">${b}</p></div>`).join('');
+const css = getComputedStyle(document.documentElement);
+$('swatches').innerHTML = [['ink', 'Text, buttons, windows'], ['paper', 'Page'], ['mist', 'Quiet surfaces'], ['ember', 'Kolam line, listening'], ['amber', 'Window frame, rewards'], ['peach', 'Dawn'], ['sage', 'Dawn'], ['leaf', 'Done, right answers'], ['rose', 'Boss, problems'], ['violet', 'Keyboard focus only'], ['muted', 'Secondary text'], ['line', 'Dividers']].map(([n, u]) => `<div class="swatch"><i style="background:var(--${n})"></i><p class="label">${n}</p><p class="quiet">${css.getPropertyValue('--' + n).trim()}<br>${u}</p></div>`).join('');
+$('mics').innerHTML = ['ready', 'listening', 'thinking'].map(s => mic(s, micText[s])).join('');
+draw();
+</script>
+</body>
+</html>

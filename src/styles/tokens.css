@@ -1,0 +1,53 @@
+/* Nilai tokens. The only place raw colours, sizes and fonts are allowed. */
+:root {
+  /* From the reference screenshot */
+  --ink: #141414;
+  --paper: #ffffff;
+  --mist: #f0f0f0;
+  --line: #e6e6e6;
+  --muted: #525252;
+  --ember: #d5650f;
+  --amber: #efa551;
+  --sage: #a1b89f;
+  --peach: #fed9b4;
+  --leaf: #e3f1d8;
+  --rose: #fceaf0;
+  --violet: #7b1fa2;
+  /* Derived for readable text and control edges */
+  --leaf-text: #385418;
+  --rose-text: #8f1d4e;
+  --edge: #808080;
+  --fog: #c9c9c9;
+
+  /* Roles */
+  --focus: var(--violet);
+  --dawn: linear-gradient(to top, var(--peach), #fffbea 55%, var(--sage));
+
+  /* Type */
+  --font: "Poppins", "Hind Madurai", "Nirmala UI", "Noto Sans", system-ui, sans-serif;
+  --t-small: 0.8125rem;
+  --t-label: 0.9375rem;
+  --t-body: 1rem;
+  --t-title: 1.25rem;
+  --t-head: 1.75rem;
+  --t-count: clamp(6rem, 38vw, 9rem);
+  --t-voice: clamp(1.625rem, 7.5vw, 2.125rem);
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-strong: 600;
+
+  /* Space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+
+  /* Shape */
+  --r-window: 4px; --r-row: 14px; --r-sheet: 28px; --r-pill: 999px;
+  --tap: 48px; --mic: 88px;
+  --page: 720px; --nav: 232px; --side: 400px; --tabs: 64px;
+
+  /* Motion */
+  --fast: 140ms; --move: 280ms; --draw: 400ms;
+  --out: cubic-bezier(0, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --fast: 1ms; --move: 1ms; --draw: 1ms; }
+}
