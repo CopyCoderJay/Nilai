@@ -217,7 +217,7 @@ body.nilai { margin: 0; }
   .split > .face { grid-column: 1; grid-row: 1 / span 4; align-self: center; max-width: 360px; }
 }
 /* Kolam beside the quests, once the middle column has room for both */
-@media (min-width: 1240px) {
+@media (min-width: 1400px) {
   .today { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto; align-content: start; column-gap: var(--s6); }
   .today > * { grid-column: 1 / -1; }
   .today > .face { grid-column: 1; width: 100%; align-self: center; margin: 0; }
