@@ -6,7 +6,9 @@ Nilai (நிலை) means "level". You talk to it in your own language: it unde
 
 Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
-> **Status:** the web app runs on your computer, with calls inside the app. Not deployed yet. Real phone calls come later.
+**Try it: https://nilai.jayson01.workers.dev**
+
+> **Status:** live. Calls ring inside the app while it is open. Real phone calls come later.
 
 ## Sarvam products
 
@@ -34,6 +36,26 @@ npm run dev
 ```
 
 Open http://localhost:5173. `npm test` checks the rules, `npm run spike` checks the live Sarvam calls and `npm run chat-check` tries to break the copilot. Both use a little credit.
+
+## Deploy
+
+Needs a free Cloudflare account. For your own copy, run `npx wrangler d1 create nilai` first and put its id in `wrangler.jsonc`.
+
+```powershell
+npx wrangler login
+```
+```powershell
+npx wrangler d1 migrations apply nilai --remote
+```
+```powershell
+npm run build
+```
+```powershell
+npx wrangler deploy
+```
+```powershell
+npx wrangler secret bulk .dev.vars
+```
 
 ## See the design
 
