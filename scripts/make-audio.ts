@@ -1,8 +1,8 @@
 // Records the counting voice and the four plan lines, in every language with a voice, into public/audio. Skips files that exist.
 // Run: npm run audio
 import { existsSync, writeFileSync } from 'node:fs';
-import { LANGS, speaks, type Lang } from '../worker/langs.ts';
-import { PHRASES } from '../worker/phrases.ts';
+import { LANGS, speaks, type Lang } from '../shared/langs.ts';
+import { PHRASES } from '../shared/phrases.ts';
 import { speak } from '../worker/sarvam.ts';
 const ta = 'ஒண்ணு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒம்பது பத்து பதினொண்ணு பன்னெண்டு பதிமூணு பதினாலு பதினஞ்சு பதினாறு பதினேழு பதினெட்டு பத்தொம்பது இருபது இருபத்தொண்ணு இருபத்திரெண்டு இருபத்திமூணு இருபத்திநாலு இருபத்தஞ்சு'.split(' ');
 const en = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five'.split(' ');

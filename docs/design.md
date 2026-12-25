@@ -31,11 +31,11 @@ Sampled from the Sarvam dashboard screenshot. We use its colours, not its logo o
 | `--ember` | #D5650F | Kolam line and listening. Never for text |
 | `--amber` | #EFA551 | Window frame, rewards, ring while listening |
 | `--sage`, `--peach` | #A1B89F, #FED9B4 | The dawn background |
-| `--leaf` | #E3F1D8 | Done, answer the call |
+| `--leaf` | #E3F1D8 | Subjects, answer the call |
 | `--rose` | #FCEAF0 | Bosses, problems |
 | `--violet` | #7B1FA2 | Keyboard focus only. On ink, focus is `--amber` |
 
-**Derived by us** for contrast: `--leaf-text`, `--rose-text`, `--edge`, `--fog` (quiet text on ink), and the pale middle of `--dawn`.
+**Derived by us** for contrast: `--leaf-text`, `--rose-text`, `--sand` (a paler peach for timers and workouts), `--edge`, `--fog` (quiet text on ink), and the pale middle of `--dawn`.
 
 - **Dawn** appears only on awakening and level up, the first and best moments.
 - On dawn, the kolam line is `--ink`, because `--ember` is too faint there.
@@ -60,9 +60,10 @@ Poppins for everything, 400, 500 and 600. **Poppins has no Tamil letters**, so T
 - One main action per screen, at the bottom, within thumb reach.
 - Text is left aligned. Only the call, the counter and the microphone are centred.
 - 24 px side margins. Works from 320 px wide.
-- Lists are rows with a divider. The only rounded panel is the boss.
+- Lists are rows with a divider. Rounded panels are for things to open: subjects, timers, workouts and the boss.
+- Today shows the next quest large with the only filled button. The rest of the list stays quiet.
 
-**Phone:** three tabs at the bottom, Today, Ask Nilai and Level. **Computer, from 1000 px:** menu on the left, the page in the middle, the copilot always open on the right. Quests, calls and the first questions use the whole window with the content 720 px wide in the centre, so nothing distracts from them.
+**Phone:** four tabs at the bottom, Today, Ask Nilai, Level and My plan, each an icon with its word. **Computer, from 1000 px:** menu on the left, the page in the middle, the copilot always open on the right. Quests, calls and the first questions use the whole window with the content 720 px wide in the centre, so nothing distracts from them.
 
 ## Components
 
@@ -76,7 +77,12 @@ Poppins for everything, 400, 500 and 600. **Poppins has no Tamil letters**, so T
 | Call | `.call` | Answer first, "Call me in 10 minutes" second |
 | Stats | `.stat`, `.add` | Plus buttons disappear when no points are left |
 | Counter | `.count` | Follows the voice, can always be paused |
-| Choice | `.choice` | One tap answers. Two columns on a computer |
+| Chips | `.chip[aria-pressed]` | Short choices in a form. The chosen one is ink |
+| Next quest | `.next` | One, inside the daily quest window |
+| Subject | `.subject` | Name, what is due, Practise and Change. Rose when its questions failed |
+| Icon | `.icon` | Always beside a word, never alone |
+| Tiles | `.tiles` | Focus timer and workout, on Today |
+| Choice | `.choice` | One tap answers, or picks several with a Continue button below. Two columns on a computer |
 | Tabs | `.nav`, `.tab` | Hidden during quests and calls |
 | Chat | `.msg--you`, `.msg--nilai` | Nilai's messages use the window colours. One action button at most, on the newest message |
 | Notice | `.notice`, `.notice--problem` | What happened, then what to do |

@@ -1,4 +1,5 @@
-import { LANGS, type Lang } from './langs.ts';
+import { LANGS, type Lang } from '../shared/langs.ts';
+import type { Mark, Question } from '../shared/types.ts';
 
 const BASE = 'https://api.sarvam.ai';
 
@@ -35,6 +36,23 @@ async function ask<T>(key: string, system: string, user: string, schema: unknown
   }));
   const data = await res.json() as { choices?: { message?: { content?: string } }[] };
   return JSON.parse(data.choices?.[0]?.message?.content ?? '') as T;
+}
+
+/** Prism picks one mark from fixed options and never writes text, so there is nothing to parse. */
+export async function decideMark(key: string, q: Question, heard: string): Promise<Mark> {
+  const res = await call(key, '/v2/systemone', json({
+    model: 'sarvam-prism', state: { question: q.meaning || q.question, notes: q.answer, student_said: heard },
+    questions: { mark: { type: 'choice',
+      instructions: 'A student answered the question aloud, in any language or a mix, and a machine wrote it down, so ignore spelling and grammar. The notes often hold more than the question asks. Judge only what the question asks for.',
+      criteria: {
+        right: 'student_said gives everything the question asks for, even in one word or in everyday words',
+        partly: 'student_said gives a correct part of what the question asks for, and another part the question asks for is missing',
+        wrong: 'student_said is incorrect, contradicts the notes, answers something else, or says they do not know'
+      } } }
+  }));
+  const mark = (await res.json() as { answers?: { mark?: { choice?: unknown } } }).answers?.mark?.choice;
+  if (mark !== 'right' && mark !== 'partly' && mark !== 'wrong') throw new Error('bad mark');
+  return mark;
 }
 
 export async function hear(key: string, audio: Blob, terms: string[], lang: Lang): Promise<string> {

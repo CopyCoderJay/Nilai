@@ -18,6 +18,7 @@
   --rose-text: #8f1d4e;
   --edge: #808080;
   --fog: #c9c9c9;
+  --sand: #fff1e2; /* a paler peach */
 
   /* Roles */
   --focus: var(--violet);

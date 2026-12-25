@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.ts",
     "db": "wrangler d1 migrations apply nilai --local",
     "spike": "node --env-file=.dev.vars scripts/spike.ts",
+    "mark-check": "node --env-file=.dev.vars scripts/mark-check.ts",
     "chat-check": "node --env-file=.dev.vars scripts/chat-check.ts",
     "phrases": "node --env-file=.dev.vars scripts/make-phrases.ts",
     "audio": "node --env-file=.dev.vars scripts/make-audio.ts"

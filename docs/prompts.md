@@ -1,6 +1,6 @@
 # The System's voice and prompts
 
-The prompts the app uses are in `worker/prompts.ts`, which wins if the two differ. They were tested with Sarvam on Dec 25 using `npm run spike`. **Native speakers still have to check every language.** Fixed lines are in `worker/phrases.ts`: Tamil and English are written by hand, the rest by Sarvam.
+The prompts the app uses are in `worker/prompts.ts`, which wins if the two differ. They were tested with Sarvam on Dec 25 using `npm run spike`. **Native speakers still have to check every language.** Fixed lines are in `shared/phrases.ts`: Tamil and English are written by hand, the rest by Sarvam.
 
 ## How the System speaks
 

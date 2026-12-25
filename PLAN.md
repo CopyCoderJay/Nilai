@@ -3,7 +3,8 @@
 *Nilai (நிலை) means "level" or "state". Rewritten Dec 25, 2026. Dec 25: the web app is built with an in-app call. **Real phone calls are set aside for later.***
 
 **One line:** a System like the ones in manhwa, for real life. It calls you, tests you on your own notes, counts your reps and levels you up.
-**Track:** Learn a New Skill. One track is chosen at submission.
+**Track:** Open Initiative, because Nilai covers study, focus and fitness. One track is chosen at submission.
+**Next build:** `IMPLEMENTATION.md`, kept on the owner's computer.
 **Window:** Dec 25 to Dec 30, 12 AM IST. **Dec 29 is the last full day.**
 **Evidence:** none from users yet. Test with two real students on Dec 27 and Dec 29.
 
@@ -28,17 +29,21 @@
 
 | Priority | Feature | Done when |
 |---|---|---|
-| **P1** | **Personalised start:** three questions (what to level up, what stops you, time per day), a plan read back, one real try, then notes only if the goal needs them | Every answer changes the quests, their order or their size. Fitness works with no notes |
+| **P1** | **Personalised start:** pick one or more goals, answer one page for each (subjects, exercises or habits), then say what gets in the way. The daily quest holds what was picked and nothing else. Then the plan, then Today | A test covers the plans. Every other activity stays open |
+| **P1** | **One system for everything:** questions, focus timer, six exercises and new topics are open to everyone from Today | No activity depends on the goal |
+| **P1** | **Your own quests:** a to-do, a timer or an exercise, once or every day, made by hand or by the copilot. 10 XP each, up to 5 a day, 20 in the list. A daily one joins the daily quest and gives 20 XP | Sizes stay inside safe limits |
+| **P1** | **Questions from a topic alone:** Nilai writes a short lesson and questions, and says that it wrote them | Ready in a few seconds, in the background. Unsafe topics are refused |
+| **P1** | **Several subjects:** up to 5, each with its own notes, exam date and questions. The daily questions take turns between them | Changing or removing one never touches the others |
 | **P1** | **23 languages:** 11 with a voice. The other 12 are heard and shown in the person's language, and the voice speaks English until Bulbul supports them | Questions, marks, calls and chat all work in the chosen language. Menus stay in English for now |
-| **P1** | **Copilot chat:** explains notes, plans the week, gets people started, and can offer one quest as a button | It never starts a quest or gives XP. Danger, health, unsafe and off-topic messages get our fixed words, not the model's |
+| **P1** | **Copilot chat:** explains notes, plans the week, gets people started, makes quests, adds or removes subjects and quests, changes the call time, study time and exercise, up to 4 at once, and offers one next step as a button | A tap approves them. Code drops any change outside the app's limits or for something the person does not have. It never starts a quest or gives XP. Danger, health, unsafe and off-topic messages get our fixed words, not the model's |
 | **P1** | **In-app study call:** rings at your time while the page is open, a real spoken conversation, takes "10 minutes later" | It rings, listens, replies and starts the quest |
 | **Later** | **Real phone call** through Voice Agents | A real phone rings at the set minute |
 | **P1** | **Recall quest:** spoken questions from your own notes, spoken answers, honest marking | A wrong answer is marked wrong and comes back tomorrow |
 | **P1** | **Daily quest window, XP and levels** | Refreshing the page keeps progress |
-| **P2** | **Body quest:** a short set, counted aloud, with pause and stop | Squats counted at a steady pace, 10 at level 1 and one more each level |
-| **P2** | **Focus quest:** a 3 to 30 minute timer, by plan, that asks what you learned at the end | Survives switching tabs |
+| **P2** | **Body quest:** squats, push-ups, sit-ups, lunges, jumping jacks or a plank, counted aloud, with pause and stop | Starts by itself after 7 seconds. Never more than 25 in a set |
+| **P2** | **Focus quest:** a timer that starts by itself after 15 seconds and rings at the end, so the phone can be out of reach. The screen stays on | Nothing to tap after Start. Survives switching tabs |
 | **P2** | **Status window:** stats, title, points to spend | Points can be spent once only |
-| **P2** | **Boss:** 5 spoken questions on weak topics, 4 right wins | Uses the recall code with a different list |
+| **P2** | **Boss:** 5 spoken questions on weak topics, 4 right wins. A health bar drops with each right answer, and a half right answer gets one more try | Uses the recall code with a different list |
 | **P3** | **Recovery quest**, level up, System stages | Missing a day offers it once |
 | **P1** | **Photo notes:** up to 5 photos at a time of a book or handwriting, read by Document AI, added to the notes for the student to check | A photo becomes questions in under 15 seconds. 30 photos a person a day. The screen says Sarvam keeps photos for 45 days |
 
@@ -59,13 +64,14 @@
 | Mobile | Same web app with a manifest | Added to the home screen |
 | Checks | `node --test` | No extra package |
 
-## 4. Sarvam products (5 now, Voice Agents later)
+## 4. Sarvam products (6 now, Voice Agents later)
 
 | Job | Product | Details |
 |---|---|---|
 | Read photos of notes | **Document AI** `POST /doc-ai/v1/job/parse`, then status and results | `content_type=mixed`, `auto_orient`. No language sent: mixed English and Tamil pages read correctly without it. About 3 seconds and ₹0.50 a page |
 | Hear answers | **Saaras** `POST /speech-to-text` | `saaras:v4`, `language_code` from the chosen language, 30 s limit, we stop at 25. No `keyterms` when marking an answer: "ohm" in the question turned a correct spoken "ampere" into "ohm" |
-| Make and mark questions | **Sarvam 105B** `POST /v2/chat/completions` | `sarvam-105b`, JSON output, **`reasoning_effort: none`**. Tested: 11 of 12 marks right with it off, 6 of 12 with it on low |
+| Mark answers | **Sarvam Prism** `POST /v2/systemone` | `sarvam-prism`, one choice: right, partly or wrong. On Dec 25 it got 58 of 58 test marks as expected, and 105B got 50. 105B still marks if Prism fails |
+| Make questions, write what was missing | **Sarvam 105B** `POST /v2/chat/completions` | `sarvam-105b`, JSON output, **`reasoning_effort: none`**. Tested: 11 of 12 marks right with it off, 6 of 12 with it on low |
 | The System's voice | **Bulbul** `POST /text-to-speech` | `bulbul:v4-flash`. v4 Pro if our account has it |
 | The 12 languages 105B does not cover | **Sarvam Translate** `POST /translate` | `sarvam-translate:v1`. Student's words to English, reply back to their language |
 | Phone calls (later) | **Voice Agents** | One agent, `POST https://apps.sarvam.ai/api/outbounds/v1/orgs/{org}/workspaces/{ws}/outbounds`, header `X-API-Key` (its own key) |
@@ -94,7 +100,7 @@ Cron, every minute
 
 1. Paste notes (8,000 characters at most). Sarvam 105B writes 10 questions. Each must include the exact sentence it came from.
 2. **Our code drops any question whose sentence is not in the notes.** This stops invented facts.
-3. Bulbul asks, Saaras hears, 105B marks: `right`, `partly` or `wrong`, with one line on what was missing.
+3. Bulbul asks, Saaras hears, Prism marks: `right`, `partly` or `wrong`. 105B writes one line on what was missing.
 4. Right moves a question to 3 days, then 7, then 14. Partly or wrong brings it back tomorrow.
 5. **"I said that"** lets the person correct a bad transcript or a bad mark.
 
@@ -109,7 +115,7 @@ Cron, every minute
 | Beat a boss | 50 | Memory +2 |
 | All of the day's quests | none | 3 points to spend |
 
-Level *n* needs `n × 50` XP to pass. System stages: Kural from level 1, Arivu from 5, Thunai from 10. All of this is plain code in `src/rules.ts` with tests. **The model never awards XP.**
+Level *n* needs `n × 50` XP to pass. System stages: Kural from level 1, Arivu from 5, Thunai from 10. All of this is plain code in `src/lib/rules.ts` with tests. **The model never awards XP.**
 
 ## 8. API
 
@@ -119,7 +125,7 @@ Level *n* needs `n × 50` XP to pass. System stages: Kural from level 1, Arivu f
 | `POST /api/read` | one JPEG photo, shrunk in the browser | the text on the page |
 | `POST /api/answer` | audio, question | what was heard, mark, what was missing |
 | `POST /api/speak` | text, language | audio |
-| `POST /api/chat` | message, last 6 messages, plan, notes, language | reply, spoken English if needed, one suggested action |
+| `POST /api/chat` | message, last 6 messages, plan, notes, language | reply, spoken English if needed, one suggested action, or quests and changes to approve |
 | `POST /api/call` | audio, topic, call so far | reply and next step |
 | `POST /api/calls`, `POST /api/call-result` | later | later |
 
@@ -148,21 +154,34 @@ CREATE TABLE calls (id TEXT PRIMARY KEY, person INTEGER NOT NULL, due_at INTEGER
 ## 10. Files
 
 ```text
-docs/design.md, docs/prompts.md, docs/archive/   earlier ideas
-design/index.html       clickable design
-src/styles/             tokens.css, ui.css
-src/App.tsx             screens
-src/Kolam.tsx           the System's face
-src/rules.ts            XP, levels, stats, review dates
-src/voice.ts            record and play
-worker/index.ts         routes, limits, cron
-worker/sarvam.ts        Sarvam requests
-worker/prompts.ts       all prompts
-worker/langs.ts         languages, codes and voices
-worker/phrases.ts       fixed lines in every language (npm run phrases)
-src/Chat.tsx            the copilot
-test/rules.test.ts      test/worker.test.ts
+shared/                 used by the app and the Worker
+  types.ts              the words both sides use: goal, mark, question
+  langs.ts              languages, codes and voices
+  quests.ts             exercises, and the limits for quests people make
+  phrases.ts            fixed lines in every language (npm run phrases)
+  safety.ts             crisis check and helpline line
+src/                    the app
+  App.tsx               which screen shows, and saving progress
+  screens/              one file per screen
+  components/           parts used by several screens: Kolam, Mic, LangSelect
+  lib/rules.ts          XP, levels, streaks, review dates, boss health
+  lib/plans.ts          goals, their questions, blockers and the first plan
+  lib/api.ts            every request to the Worker
+  lib/audio.ts          record, play and ring
+  styles/               tokens.css, ui.css
+worker/                 the server
+  index.ts              checks a request, then sends it to a route
+  routes.ts             what each /api address does
+  limits.ts             spending limits, the only file tied to Cloudflare
+  checks.ts             checks on what goes in and what the model sends back
+  prompts.ts            all prompts
+  sarvam.ts             every request to Sarvam
+test/                   rules and Worker tests
+scripts/                live checks and makers of fixed lines and sounds
+docs/, design/          design rules, prompts and earlier ideas
 ```
+
+**Hosting:** Cloudflare runs everything now. Render is allowed as a backup for the server. Moving means a small Node entry file that also serves the app's files, and a new `limits.ts`. The other Worker files use only standard web features.
 
 ## 11. Tasks
 
@@ -194,10 +213,10 @@ Commit and push **every day** (15 points).
 - [x] T15 Body and focus quests
 - [x] T16 Status window, level up, stages, recovery quest
 - [x] T17 Boss
-- [x] T22 Personalised start (`src/plans.ts`, `src/Start.tsx`)
+- [x] T22 Personalised start (`src/lib/plans.ts`, `src/screens/Start.tsx`)
 - [x] T24 All Sarvam languages, copilot chat with guardrails, limits, desktop layout
 - [x] T26 Photo notes
-- [ ] T25 A native speaker checks the fixed lines in `worker/phrases.ts`, the crisis line first
+- [ ] T25 A native speaker checks the fixed lines in `shared/phrases.ts`, the crisis line first
 - [ ] T23 Not agreed yet: "Beat my boss" link for friends
 - [ ] T18 Error states, manifest, accessibility
 

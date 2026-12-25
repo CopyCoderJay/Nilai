@@ -16,7 +16,8 @@ Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 |---|---|
 | Document AI | Reading photos of your textbook or handwritten notes |
 | Saaras | Hearing your answers |
-| Sarvam 105B | Making questions from your notes, marking answers, the call and the copilot chat |
+| Sarvam Prism | Marking your answers: right, partly right or not yet |
+| Sarvam 105B | Making questions from your notes, saying what you missed, the call and the copilot chat |
 | Bulbul | The System's voice |
 | Sarvam Translate | The 12 languages the chat model does not cover |
 | Voice Agents (later) | Study calls to your phone |

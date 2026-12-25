@@ -1,7 +1,7 @@
-// Writes worker/phrases.ts: the fixed lines in every language. Run: npm run phrases
+// Writes shared/phrases.ts: the fixed lines in every language. Run: npm run phrases
 // The Tamil lines are hand written. The others are machine made and need a native speaker.
 import { writeFileSync } from 'node:fs';
-import { LANGS, speaks, writeIn, type Lang } from '../worker/langs.ts';
+import { LANGS, speaks, writeIn, type Lang } from '../shared/langs.ts';
 import { chat, translate } from '../worker/sarvam.ts';
 const key = process.env.SARVAM_API_KEY!;
 const en = {
@@ -35,8 +35,8 @@ const ta: Phrases = {
 };
 const schema = { type: 'object', additionalProperties: false, required: Object.keys(en), properties: Object.fromEntries(Object.keys(en).map(k => [k, { type: 'string' }])) };
 const digits = (s: string) => s.normalize('NFKC').replace(/\p{Nd}/gu, c => { let z = c.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(z - 1)) && c.codePointAt(0)! - z < 9 && !/0/.test(String.fromCodePoint(z))) z--; return String((c.codePointAt(0)! - z) % 10); });
-// Languages already done are kept. Delete one from worker/phrases.ts to make it again.
-const old = await import('../worker/phrases.ts').then(m => m.PHRASES as Partial<Record<Lang, Phrases>>, () => ({} as Partial<Record<Lang, Phrases>>));
+// Languages already done are kept. Delete one from shared/phrases.ts to make it again.
+const old = await import('../shared/phrases.ts').then(m => m.PHRASES as Partial<Record<Lang, Phrases>>, () => ({} as Partial<Record<Lang, Phrases>>));
 const out: Partial<Record<Lang, Phrases>> = { ...Object.fromEntries(Object.entries(old).filter(([, v]) => v.crisis !== en.crisis)), en, ta };
 const todo = (Object.keys(LANGS) as Lang[]).filter(l => !out[l]);
 await Promise.all(Array.from({ length: 2 }, async () => {
@@ -52,5 +52,5 @@ await Promise.all(Array.from({ length: 2 }, async () => {
   } catch (e) { console.log(l, 'FAILED', String(e)); out[l] = en; }
 }));
 const sorted = Object.fromEntries((Object.keys(LANGS) as Lang[]).map(l => [l, out[l]]));
-writeFileSync('worker/phrases.ts', `// Made by scripts/make-phrases.ts. English and Tamil are written by hand there. A native speaker should check the rest.\nimport type { Lang } from './langs.ts';\nexport interface Phrases { ${Object.keys(en).join(': string; ')}: string }\nexport const PHRASES: Record<Lang, Phrases> = ${JSON.stringify(sorted, null, 2)};\n`);
+writeFileSync('shared/phrases.ts', `// Made by scripts/make-phrases.ts. English and Tamil are written by hand there. A native speaker should check the rest.\nimport type { Lang } from './langs.ts';\nexport interface Phrases { ${Object.keys(en).join(': string; ')}: string }\nexport const PHRASES: Record<Lang, Phrases> = ${JSON.stringify(sorted, null, 2)};\n`);
 console.log('languages:', Object.keys(sorted).length);

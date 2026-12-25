@@ -3,7 +3,8 @@
 import { writeFileSync } from 'node:fs';
 import { chat, hear, speak } from '../worker/sarvam.ts';
 
-import { markInput, markPrompt, markSchema, questionsPrompt, questionsSchema, type Mark, type Question } from '../worker/prompts.ts';
+import { markInput, markPrompt, markSchema, questionsPrompt, questionsSchema } from '../worker/prompts.ts';
+import type { Mark, Question } from '../shared/types.ts';
 
 const key = process.env.SARVAM_API_KEY!;
 const notes = `Ohm's law states that the current through a conductor is directly proportional to the voltage across it, provided the temperature remains constant. The SI unit of resistance is the ohm. Resistance increases with the length of the wire and decreases with its area of cross-section. In a series circuit, the same current flows through every component. In a parallel circuit, the voltage across each branch is the same. Electric power is the product of voltage and current. A fuse melts and breaks the circuit when the current is too high.`;

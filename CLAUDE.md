@@ -26,6 +26,7 @@ Manhwa-style voice System for study and fitness. Read `PLAN.md` before building 
 - `npm test`: rules and Worker checks
 - `npm run build`: type check and build
 - `npm run spike`: live Sarvam check, uses credit
+- `npm run mark-check`: how well answers are marked, uses a little credit. Run it after any change to marking
 - `npm run chat-check`: attacks on the copilot, uses credit. Run it after any change to `chatPrompt`
 
 Keep `@cloudflare/vite-plugin` on version 1. Version 2 ignores `wrangler.jsonc`.
