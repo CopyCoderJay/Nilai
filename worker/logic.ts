@@ -34,11 +34,6 @@ export function grounded(notes: string, questions: unknown): Question[] {
 /** The model sometimes leaves JSON crumbs at the end of a sentence. */
 export const tidy = (s: unknown, max: number) => (typeof s === 'string' ? s : '').replace(/<[^>]*>/g, '').replace(/["'}\]\s]+$/, m => m.includes('}') || m.includes(']') ? '' : m).trim().slice(0, max);
 
-const COMMON = new Set('the and for that this with from are was were has have when what which who how why its it is not can all any each into than then them they you your does did will would only also but same across through provided states called'.split(' '));
-const words = (s: string) => s.split(/[^\p{L}\p{N}'-]+/u).filter(w => w.length > 2 && !COMMON.has(w.toLowerCase()));
-/** Subject words that help the listener. Never words from the answer: hinting "ohm" once turned a spoken "ampere" into "ohm". */
-export const terms = (q: Question) => { const answer = new Set(words(q.answer).map(w => w.toLowerCase())); return [...new Set(words(q.meaning))].filter(w => !answer.has(w.toLowerCase())).slice(0, 40); };
-
 /** Never hang up on a question Nilai just asked. */
 export const nextStep = (reply: string, action: unknown): CallAction =>
   !/\?\s*$/.test(reply) && (action === 'start' || action === 'later' || action === 'stop') ? action : 'talk';

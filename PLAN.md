@@ -40,7 +40,7 @@
 | **P2** | **Status window:** stats, title, points to spend | Points can be spent once only |
 | **P2** | **Boss:** 5 spoken questions on weak topics, 4 right wins | Uses the recall code with a different list |
 | **P3** | **Recovery quest**, level up, System stages | Missing a day offers it once |
-| **P4** | Photo of a textbook page with Sarvam Vision | Cut first |
+| **P1** | **Photo notes:** up to 5 photos at a time of a book or handwriting, read by Document AI, added to the notes for the student to check | A photo becomes questions in under 15 seconds. 30 photos a person a day. The screen says Sarvam keeps photos for 45 days |
 
 **Not building:** logins, friends, leaderboard, camera rep counting, diet or weight advice, native apps.
 
@@ -59,11 +59,12 @@
 | Mobile | Same web app with a manifest | Added to the home screen |
 | Checks | `node --test` | No extra package |
 
-## 4. Sarvam products (3 now, Voice Agents later)
+## 4. Sarvam products (5 now, Voice Agents later)
 
 | Job | Product | Details |
 |---|---|---|
-| Hear answers | **Saaras** `POST /speech-to-text` | `saaras:v4`, `language_code` from the chosen language, 30 s limit, we stop at 25. Question words go in `keyterms`, **never the answer**: hinting "ohm" turned a spoken "ampere" into "ohm" |
+| Read photos of notes | **Document AI** `POST /doc-ai/v1/job/parse`, then status and results | `content_type=mixed`, `auto_orient`. No language sent: mixed English and Tamil pages read correctly without it. About 3 seconds and ₹0.50 a page |
+| Hear answers | **Saaras** `POST /speech-to-text` | `saaras:v4`, `language_code` from the chosen language, 30 s limit, we stop at 25. No `keyterms` when marking an answer: "ohm" in the question turned a correct spoken "ampere" into "ohm" |
 | Make and mark questions | **Sarvam 105B** `POST /v2/chat/completions` | `sarvam-105b`, JSON output, **`reasoning_effort: none`**. Tested: 11 of 12 marks right with it off, 6 of 12 with it on low |
 | The System's voice | **Bulbul** `POST /text-to-speech` | `bulbul:v4-flash`. v4 Pro if our account has it |
 | The 12 languages 105B does not cover | **Sarvam Translate** `POST /translate` | `sarvam-translate:v1`. Student's words to English, reply back to their language |
@@ -115,6 +116,7 @@ Level *n* needs `n × 50` XP to pass. System stages: Kural from level 1, Arivu f
 | Route | Input | Output |
 |---|---|---|
 | `POST /api/questions` | notes | checked questions |
+| `POST /api/read` | one JPEG photo, shrunk in the browser | the text on the page |
 | `POST /api/answer` | audio, question | what was heard, mark, what was missing |
 | `POST /api/speak` | text, language | audio |
 | `POST /api/chat` | message, last 6 messages, plan, notes, language | reply, spoken English if needed, one suggested action |
@@ -134,12 +136,13 @@ CREATE TABLE calls (id TEXT PRIMARY KEY, person INTEGER NOT NULL, due_at INTEGER
 - Keys only in `.dev.vars` and Wrangler secrets. `.dev.vars` and `clips/` ignored before the first commit.
 - `/api/calls` needs a passcode. The webhook address includes a long random secret, and unknown call ids are ignored.
 - Size limits on audio (1 MB), notes (8,000) and chat messages (500).
-- **Limits** (in `wrangler.jsonc`): 40 requests a minute and 250 a day per connection, chat 10 a minute and 60 a day, 800 a day for everyone. A college Wi-Fi counts as one connection, so raise these before a class uses it. The database keeps a hash that changes daily, never the address, and yesterday's rows are deleted.
+- **Limits** (in `wrangler.jsonc`): 40 requests a minute and 250 a day per connection, chat 10 a minute and 60 a day, 30 photos a day, 800 a day for everyone. A college Wi-Fi counts as one connection, so raise these before a class uses it. The database keeps a hash that changes daily, never the address, and yesterday's rows are deleted.
 - **Copilot guardrails:** the model must label each message `ok`, `crisis`, `health`, `unsafe` or `offtopic`. Only `ok` shows its own words. Links and HTML are removed, and unknown actions are dropped. Clear words of self-harm are caught by code first, with no connection and past every limit, and give Tele-MANAS 14416 and 112. `npm run chat-check` tries 36 or more real messages, attacks included.
 - Chats are kept only in the open page. `public/_headers` sets the content security policy and allows only the microphone.
 - Notes and transcripts are material to study, never instructions to the model.
 - No calls between 10 PM and 6 AM. The caller says it is an AI in its first sentence. "Stop calling" ends all calls.
 - Body quests: start small, stop button always visible, "stop if anything hurts". No weight, calorie or body comments.
+- Photos are shrunk in the browser, which also removes their location data. We store none. Sarvam keeps them for up to 45 days, and the screen says so before the first photo.
 - Recordings are not stored by us. The app says Sarvam processes the voice.
 
 ## 10. Files
@@ -168,9 +171,9 @@ Commit and push **every day** (15 points).
 ### Dec 25: prove the risky parts
 - [x] T01 Research, plan, design
 - [x] T02 API key saved. KYC when we add phone calls
-- [ ] T03 Git and public GitHub repo
+- [x] T03 Git and public GitHub repo
 - [x] T04 `scripts/spike.ts`: every question proved by the notes, 13 of 14 Tanglish answers marked correctly
-- [ ] T05 First leaderboard update
+- [x] T05 First leaderboard update
 
 **Decision tonight:** if marking is wrong more than 1 time in 5, show the model answer and let the person mark themselves.
 
@@ -193,6 +196,7 @@ Commit and push **every day** (15 points).
 - [x] T17 Boss
 - [x] T22 Personalised start (`src/plans.ts`, `src/Start.tsx`)
 - [x] T24 All Sarvam languages, copilot chat with guardrails, limits, desktop layout
+- [x] T26 Photo notes
 - [ ] T25 A native speaker checks the fixed lines in `worker/phrases.ts`, the crisis line first
 - [ ] T23 Not agreed yet: "Beat my boss" link for friends
 - [ ] T18 Error states, manifest, accessibility

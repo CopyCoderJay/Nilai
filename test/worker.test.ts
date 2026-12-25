@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aboutOf, cleanChat, cleanMark, crisisLine, grounded, historyOf, isCrisis, langOf, nextStep, terms, text, tidy } from '../worker/logic.ts';
-import { chat } from '../worker/sarvam.ts';
+import { aboutOf, cleanChat, cleanMark, crisisLine, grounded, historyOf, isCrisis, langOf, nextStep, text, tidy } from '../worker/logic.ts';
+import { chat, pageText, readable, readPage } from '../worker/sarvam.ts';
 import worker from '../worker/index.ts';
 import { LANGS, speaks, type Lang } from '../worker/langs.ts';
 import { PHRASES } from '../worker/phrases.ts';
@@ -23,15 +23,42 @@ test('only known marks pass', () => {
   assert.deepEqual(cleanMark({ mark: 'right', missing: 'x' }), { mark: 'right', missing: '' });
   assert.throws(() => cleanMark({ mark: 'perfect' }));
 });
-test('the listener is never given the answer', () => {
-  assert.deepEqual(terms({ question: '', meaning: 'What is the SI unit of resistance?', answer: 'The ohm.', source: 'The SI unit of resistance is the ohm.' }), ['unit', 'resistance']);
+test('powers and formulas are written so the voice reads them', () => {
+  assert.equal(readable('a² + 10⁻³, CO₂, v = u + at, 5 m²'), 'a^2 + 10^-3, CO2, v = u + at, 5 m^2');
+  assert.equal(readable('மின்னோட்டம் 14416'), 'மின்னோட்டம் 14416');
+});
+test('a photo becomes whole sentences, in reading order', async () => {
+  const pages = { documents: [{ source_file: { url: 'secret' }, pages: [{ blocks: [{ text: 'The ohm is\nthe unit.\n\nA < b.', reading_order: 2 }, { text: '<b>Current</b>', reading_order: 1 }] }] }] };
+  assert.equal(pageText(pages), 'Current\n\nThe ohm is the unit.\n\nA < b.');
+  assert.equal(pageText({}), '');
+  const real = globalThis.fetch, asked: string[] = [];
+  let status = 'completed';
+  globalThis.fetch = (async (url: string, init: RequestInit) => { asked.push(`${init.method} ${url.split('/job/')[1]}`); return Response.json(url.endsWith('parse') ? { job_id: 'j' } : url.endsWith('status') ? { status } : pages); }) as typeof fetch;
+  const send = (bytes: number[]) => { const f = new FormData(); f.set('photo', new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' })); return worker.fetch(new Request('http://n.test/api/read', { method: 'POST', body: f, headers: { origin: 'http://n.test', 'content-length': '900' } }), env()); };
+  try {
+    assert.deepEqual(await (await send([0xff, 0xd8, 1])).json(), { text: pageText(pages) });
+    assert.deepEqual(asked, ['POST parse', 'GET j/status', 'GET j/results']);
+    assert.equal((await send([0x25, 0x50, 1])).status, 400); assert.equal(asked.length, 3);
+    status = 'failed'; await assert.rejects(readPage('k', new Blob([])));
+  } finally { globalThis.fetch = real; }
+});
+test('a spoken answer is heard without hints', async () => {
+  const real = globalThis.fetch, sent: FormData[] = [];
+  globalThis.fetch = (async (url: string, init: RequestInit) => { if (String(url).endsWith('/speech-to-text')) { sent.push(init.body as FormData); return Response.json({ transcript: 'ampere' }); } return Response.json({ choices: [{ message: { content: '{"mark":"right","missing":""}' } }] }); }) as typeof fetch;
+  try {
+    const f = new FormData(); f.set('lang', 'en'); f.set('audio', new Blob([new Uint8Array(600)], { type: 'audio/wav' }));
+    f.set('question', JSON.stringify({ question: 'q', meaning: 'Resistance is in ohm. What is the unit of current?', answer: 'ampere', source: 's' }));
+    const res = await worker.fetch(new Request('http://n.test/api/answer', { method: 'POST', body: f, headers: { origin: 'http://n.test', 'content-length': '900' } }), env());
+    assert.equal((await res.json() as { mark: string }).mark, 'right');
+    assert.equal(sent.length, 1); assert.equal(sent[0].has('keyterms'), false);
+  } finally { globalThis.fetch = real; }
 });
 test('a question keeps the call open', () => {
   assert.deepEqual([nextStep('10 நிமிஷம் கழிச்சு call பண்ணட்டுமா?', 'later'), nextStep('சரி, 10 நிமிஷத்துல.', 'later'), nextStep('Ok.', 'dance')], ['talk', 'later', 'talk']);
 });
 test('text limits', () => { assert.throws(() => text('abc', 'T', 2)); assert.throws(() => text(null, 'T', 2)); assert.equal(text(' a ', 'T', 2), 'a'); });
 
-const env = (first: unknown = { calls: 1 }, success = true) => ({ SARVAM_API_KEY: 'test', DAILY_CAP: 1, PERSON_CAP: 1, CHAT_CAP: 1, LIMITER: { limit: async () => ({ success }) }, CHAT_LIMITER: { limit: async () => ({ success }) }, DB: { prepare: () => ({ bind: () => ({ first: async () => first }) }) } }) as never;
+const env = (first: unknown = { calls: 1 }, success = true) => ({ SARVAM_API_KEY: 'test', DAILY_CAP: 1, PERSON_CAP: 1, CHAT_CAP: 1, PHOTO_CAP: 1, LIMITER: { limit: async () => ({ success }) }, CHAT_LIMITER: { limit: async () => ({ success }) }, DB: { prepare: () => ({ bind: () => ({ first: async () => first }) }) } }) as never;
 const post = (path: string, body: string, origin: string | null = 'http://x.test') =>
   new Request('http://x.test' + path, { method: 'POST', body, headers: { ...(origin && { origin }), 'content-length': String(body.length) } });
 test('the server refuses what it should', async () => {

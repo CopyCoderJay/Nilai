@@ -2,7 +2,7 @@
 // Run: node --env-file=.dev.vars scripts/spike.ts
 import { writeFileSync } from 'node:fs';
 import { chat, hear, speak } from '../worker/sarvam.ts';
-import { terms } from '../worker/logic.ts';
+
 import { markInput, markPrompt, markSchema, questionsPrompt, questionsSchema, type Mark, type Question } from '../worker/prompts.ts';
 
 const key = process.env.SARVAM_API_KEY!;
@@ -44,12 +44,12 @@ for (const effort of ['none'] as const) {
   got.forEach((g, i) => console.log(g.mark === cases[i][2] ? '  ok  ' : '  MISS', cases[i][2], '->', g.mark, '|', cases[i][1], '|', g.missing));
 }
 
-// Short spoken answers. The hints must not turn a wrong word into the right one.
+// Short spoken answers, heard without hints as the app does.
 const unit: Question = { question: '', meaning: 'What is the SI unit of resistance?', answer: 'The ohm.', source: 'The SI unit of resistance is the ohm.' };
 await Promise.all(['Ohm.', 'Ampere.', 'Volt.', 'Ohm தான்.', 'அது ohm.', 'Unit வந்து ampere.'].map(async said => {
   const audio = new Blob([Buffer.from(await speak(key, said, 'ta'), 'base64')], { type: 'audio/mpeg' });
-  const [plain, hinted] = await Promise.all([hear(key, audio, [], 'en'), hear(key, audio, terms(unit), 'ta')]);
-  console.log('short:', said, '| as English:', plain, '| as Tamil:', hinted, '|', (await chat<{ mark: Mark }>(key, markPrompt('ta'), markInput(unit, hinted), markSchema, 600)).mark);
+  const [plain, tamil] = await Promise.all([hear(key, audio, [], 'en'), hear(key, audio, [], 'ta')]);
+  console.log('short:', said, '| as English:', plain, '| as Tamil:', tamil, '|', (await chat<{ mark: Mark }>(key, markPrompt('ta'), markInput(unit, tamil), markSchema, 600)).mark);
 }));
 
 const line = "Ohm's law நேத்து தப்பு. இன்னைக்கு முடிக்கலாமா?";

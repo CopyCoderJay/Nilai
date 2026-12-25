@@ -12,6 +12,7 @@ Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
 | Product | Used for |
 |---|---|
+| Document AI | Reading photos of your textbook or handwritten notes |
 | Saaras | Hearing your answers |
 | Sarvam 105B | Making questions from your notes, marking answers, the call and the copilot chat |
 | Bulbul | The System's voice |

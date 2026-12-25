@@ -7,5 +7,5 @@
   "d1_databases": [{ "binding": "DB", "database_name": "nilai", "database_id": "local-until-deploy", "migrations_dir": "migrations" }],
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 40, "period": 60 } },
     { "name": "CHAT_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }],
-  "vars": { "DAILY_CAP": 800, "PERSON_CAP": 250, "CHAT_CAP": 60 }
+  "vars": { "DAILY_CAP": 800, "PERSON_CAP": 250, "CHAT_CAP": 60, "PHOTO_CAP": 30 }
 }

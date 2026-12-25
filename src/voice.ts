@@ -21,6 +21,21 @@ export const callTurn = (o: { audio: Blob; topic: string; mistake: string; level
 export const chatTurn = (o: { message: string; lang: Lang; notes: string; history: { from: string; text: string }[]; about: Omit<About, 'goal'> & { goal: string } }, signal?: AbortSignal) =>
   post<{ reply: string; spoken?: string; action: ChatAction }>('/api/chat', JSON.stringify(o), signal);
 
+/** Shrinks the photo first, so it uploads fast on mobile data and its location data is left behind. */
+export async function readPhoto(file: File): Promise<string> {
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(file); } catch { throw new Error("This photo can't be opened. Use a JPG or PNG."); }
+  const by = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * by); c.height = Math.round(bmp.height * by);
+  const g = c.getContext('2d')!;
+  g.fillStyle = 'white'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  const jpeg = (q: number) => new Promise<Blob | null>(ok => c.toBlob(ok, 'image/jpeg', q));
+  let photo = await jpeg(0.8);
+  if (photo && photo.size > 950_000) photo = await jpeg(0.5);
+  if (!photo) throw new Error("This photo can't be opened. Use a JPG or PNG.");
+  return (await post<{ text: string }>('/api/read', form({ photo }))).text;
+}
+
 let ctx: AudioContext | null = null;
 /** Browsers only allow sound after a tap, so this runs on the first one. */
 export const wake = () => { ctx ??= new AudioContext(); if (ctx.state === 'suspended') void ctx.resume(); return ctx; };

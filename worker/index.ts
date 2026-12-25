@@ -1,8 +1,8 @@
 import { speaks, type Lang } from './langs.ts';
-import { aboutOf, BadInput, blockerOf, cleanChat, cleanMark, crisisLine, goalOf, grounded, historyOf, isCrisis, langOf, nextStep, terms, text, tidy } from './logic.ts';
+import { aboutOf, BadInput, blockerOf, cleanChat, cleanMark, crisisLine, goalOf, grounded, historyOf, isCrisis, langOf, nextStep, text, tidy } from './logic.ts';
 import { PHRASES } from './phrases.ts';
 import { callPrompt, callSchema, chatPrompt, chatSchema, markInput, markPrompt, markSchema, questionsPrompt, questionsSchema, type CallAction, type Question } from './prompts.ts';
-import { chat, hear, SarvamError, speak, translate } from './sarvam.ts';
+import { chat, hear, readPage, SarvamError, speak, translate } from './sarvam.ts';
 
 interface Limiter { limit(o: { key: string }): Promise<{ success: boolean }> }
 interface Env {
@@ -10,6 +10,7 @@ interface Env {
   DAILY_CAP: number;
   PERSON_CAP: number;
   CHAT_CAP: number;
+  PHOTO_CAP: number;
   LIMITER: Limiter;
   CHAT_LIMITER: Limiter;
   DB: { prepare(sql: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } } };
@@ -29,10 +30,12 @@ async function personKey(env: Env, day: string, ip: string) {
   return [...new Uint8Array(hash)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 /** Returns why this request must wait, or null. The person is counted first, so one person cannot use up everyone's day. */
-async function refused(env: Env, ip: string, isChat: boolean): Promise<string | null> {
+async function refused(env: Env, ip: string, path: string): Promise<string | null> {
+  const isChat = path === '/api/chat';
   if (!(await env.LIMITER.limit({ key: ip })).success || (isChat && !(await env.CHAT_LIMITER.limit({ key: ip })).success)) return 'Too fast. Wait a minute, then try again.';
   const day = new Date().toISOString().slice(0, 10), person = await personKey(env, day, ip);
   if (isChat && !(await underCap(env, `${day}:chat:${person}`, env.CHAT_CAP))) return "That's all the chat for today. Your quests still work, and chat opens again tomorrow.";
+  if (path === '/api/read' && !(await underCap(env, `${day}:photo:${person}`, env.PHOTO_CAP))) return "That's all the photos for today. You can still paste notes.";
   if (!(await underCap(env, `${day}:all:${person}`, env.PERSON_CAP))) return "You've reached today's limit. It opens again tomorrow.";
   const all = await underCap(env, day, env.DAILY_CAP);
   if (!all) return "Nilai has reached today's limit. It opens again tomorrow.";
@@ -72,12 +75,21 @@ const routes: Record<string, (req: Request, key: string) => Promise<unknown>> = 
     const lines = (await translate(key, questions.map(q => q.question.replace(/\s+/g, ' ')).join('\n'), 'en', lang)).split('\n').map(s => s.trim()).filter(Boolean);
     return { questions: lines.length === questions.length ? questions.map((q, i) => ({ ...q, question: lines[i].slice(0, 300) })) : questions };
   },
+  async '/api/read'(req, key) {
+    const photo = (await req.formData()).get('photo');
+    if (!(photo instanceof Blob) || photo.size > MAX_AUDIO) throw new BadInput('The photo could not be read. Try another one.');
+    const [a, b] = new Uint8Array(await photo.slice(0, 2).arrayBuffer());
+    if (a !== 0xff || b !== 0xd8) throw new BadInput('The photo could not be read. Try another one.');
+    const page = await readPage(key, photo);
+    if (page.length < 20) throw new BadInput('Nilai found no text in that photo. Hold the phone straight above the page, in good light.');
+    return { text: page.slice(0, 8000) };
+  },
   // Audio or corrected text in. With no question it only writes down what was said.
   async '/api/answer'(req, key) {
     const form = await req.formData(), lang = langOf(form.get('lang'));
     const question = form.has('question') ? questionFrom(form.get('question')) : null;
     const heard = form.has('text') ? text(form.get('text'), 'Your answer', 600, 1)
-      : (await hear(key, audioFrom(form), question ? terms(question) : [], lang)).slice(0, 600);
+      : (await hear(key, audioFrom(form), [], lang)).slice(0, 600); // no hints: "ohm" in a question turned a correct spoken "ampere" into "ohm"
     if (!heard || !question) return { heard };
     const { mark, missing } = await chat(key, markPrompt(lang), markInput(question, await toModel(key, heard, lang)), markSchema, 600, cleanMark);
     return { heard, mark, missing: (await toStudent(key, missing, lang)).text };
@@ -127,7 +139,7 @@ export default {
     const origin = req.headers.get('origin');
     if (!origin || new URL(origin).host !== url.host) return say('Open Nilai to use this.', 403);
     if (Number(req.headers.get('content-length') ?? Infinity) > MAX_AUDIO + 20_000) return say('That is too large to send.', 413);
-    const wait = await refused(env, req.headers.get('cf-connecting-ip') ?? 'local', url.pathname === '/api/chat');
+    const wait = await refused(env, req.headers.get('cf-connecting-ip') ?? 'local', url.pathname);
     if (wait) return say(wait, 429);
     try {
       const out = await route(req, env.SARVAM_API_KEY);

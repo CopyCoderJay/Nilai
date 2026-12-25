@@ -7,7 +7,7 @@ import { BLOCKERS, GOALS, SAMPLE_TOPIC, sampleQuestions } from './plans.ts';
 import * as r from './rules.ts';
 import { Body, BossResult, Call, Focus, Quiz, type QuizMode } from './Talk.tsx';
 import { Ask, PlanReady, type Answers } from './Start.tsx';
-import { makeQuestions, wake } from './voice.ts';
+import { makeQuestions, readPhoto, wake } from './voice.ts';
 
 type Screen = 'chat' | 'awaken' | 'ask' | 'plan' | 'try' | 'setup' | 'today' | 'call' | 'quiz' | 'bossResult' | 'body' | 'focus' | 'status' | 'level';
 const KEY = 'nilai';
@@ -56,13 +56,13 @@ export function App() {
       <div className="face"><Kolam done={1} size={360} speaking label="The System is awake" /></div>
       <div className="window"><h1 className="head">The System has found you.</h1><p>It will call you to study, test you on your own notes and count every rep.</p><p>It will not let you skip quietly.</p><p className="gain">Do you accept?</p></div>
       <label className="field push">How should Nilai speak?<LangSelect value={lang} onChange={setLang} /></label>
-      <div className="screen__foot"><button className="btn btn--main" onClick={() => setScreen('ask')}>I accept</button><p className="center">Nilai is an AI. Sarvam processes your voice and notes.</p></div></div>;
+      <div className="screen__foot"><button className="btn btn--main" onClick={() => setScreen('ask')}>I accept</button><p className="center">Nilai is an AI. Sarvam processes your voice, notes and photos.</p></div></div>;
     case 'ask': return <Ask lang={lang} onBack={() => setScreen('awaken')} onDone={a => { setAnswers(a); setScreen('plan'); }} />;
     case 'plan': return <PlanReady a={answers!} onTry={() => setScreen('try')} onSkip={() => setScreen('setup')} />;
     case 'try': { const next = () => setScreen('setup'); return answers!.goal === 'fitness'
       ? <Body target={5} lang={lang} onStop={next} onDone={next} trial />
       : <Quiz mode="try" p={{ lang }} cards={r.toCards(sampleQuestions(lang).slice(0, 1), today())} onMark={() => {}} onStop={next} onDone={next} />; }
-    case 'setup': return <Setup p={p.goal ? p : { ...p, ...answers }} first={!p.goal} onSave={x => { setP(x); home(); }} onCancel={p.goal ? () => setScreen('status') : undefined} onErase={() => { localStorage.removeItem(KEY); const x = r.fresh(today()); level.current = 1; setP(x); setScreen('awaken'); }} />;
+    case 'setup': return <Setup p={p.goal ? p : { ...p, ...answers }} first={!p.goal} onSave={x => { setP(x); home(); }} onCancel={p.goal ? () => setScreen('status') : undefined} />;
     case 'call': return <Call p={p} test={test} onEnd={(how, answered) => {
       // The reward comes once the call is settled, so "later" cannot earn it again.
       if (!test) setP(x => how === 'later' ? r.snooze(x, Date.now()) : { ...(answered ? r.answerCall(x) : x), callAt: -1 });
@@ -74,7 +74,8 @@ export function App() {
     case 'bossResult': return <BossResult marks={marks} onDone={() => r.bossWon(marks) ? reward(r.beatBoss) : home()} />;
     case 'body': return <Body target={r.reps(p.level)} lang={p.lang} onStop={home} onDone={() => reward(x => r.finishQuest(x, 'body'))} />;
     case 'focus': return <Focus p={p} onStart={() => setP({ ...p, focusEnds: Date.now() + r.size(p).focus * 60_000 })} onStop={() => { setP({ ...p, focusEnds: 0 }); home(); }} onDone={() => reward(x => ({ ...r.finishQuest(x, 'focus'), focusEnds: 0 }))} />;
-    case 'status': return <Status p={p} onSpend={s => setP(r.spend(p, s))} onClose={home} onSetup={() => setScreen('setup')} onTest={() => { setTest(true); setScreen('call'); }} />;
+    case 'status': return <Status p={p} onSpend={s => setP(r.spend(p, s))} onClose={home} onSetup={() => setScreen('setup')} onTest={() => { setTest(true); setScreen('call'); }}
+      onErase={() => { const x = { ...r.fresh(today()), lang: p.lang }; level.current = 1; setP(x); setLang(p.lang); setAnswers(null); setMarks([]); setChat({ log: [], draft: '' }); setScreen('awaken'); }} />;
     case 'level': { const s = r.stage(p.level), grew = p.level === 5 || p.level === 10; return <div className="screen screen--dawn split">
       <div className="face"><Kolam radius={s + 1} done={[5, 13, 25][s]} size={360} speaking label={`Your kolam has ${[5, 13, 25][s]} loops`} /></div>
       <div className="window"><h1 className="head">Level {p.level}</h1>{grew ? <><p className="gain">Your System is now {STAGES[s]}</p><p>{VOICE[s]}</p></> : <p>You earned this one.</p>}{p.points > 0 && <p className="gain">{many(p.points, 'point')} to spend</p>}</div>
@@ -112,14 +113,14 @@ function Today({ p, now, saved, onQuiz, onStart, onScreen }: { p: r.Progress; no
         {quests[q] ? <span className="gain">Done</span> : locked(q) ? <span className="quiet">Later</span> : <button className="btn btn--window" aria-label={`Start: ${names[q]}`} onClick={() => onStart(q)}>{q === 'focus' && p.focusEnds ? 'Open' : 'Start'}</button>}</li>)}</ol>
       <div className="window__foot"><span className="gain">{list.length * 20} XP, 3 stat points</span><span className="quiet">{all ? many(p.streak, 'day') + ' in a row' : left ? `${left} h left` : 'Under 1 h left'}</span></div></div>
     <div className="screen__foot">
-      {!p.notes && <div className="notice wide"><p>{p.topic ? `Add your ${p.topic} notes and Nilai tests you on them.` : 'Studying something? Add notes and Nilai tests you on them.'}</p><button className="btn btn--text fit" onClick={() => onScreen('setup')}>Add notes</button></div>}
+      {!p.notes && <div className="notice wide"><p>{p.topic ? `Take a photo of your ${p.topic} notes and Nilai tests you on them.` : 'Studying something? Take a photo of the page and Nilai tests you on it.'}</p><button className="btn btn--text fit" onClick={() => onScreen('setup')}>Add notes</button></div>}
       {p.cards.length > 0 && <div className="boss wide"><h2 className="title">Boss: {p.notes ? p.topic : SAMPLE_TOPIC}, out loud</h2>
         <button className="btn btn--main" disabled={!all || boss} onClick={() => onQuiz('boss')}>{boss ? 'Beaten today' : all ? 'Face the boss' : `${many(left3, 'quest')} to go`}</button></div>}</div>
   </div>;
 }
 
-function Status({ p, onSpend, onClose, onSetup, onTest }: { p: r.Progress; onSpend: (s: r.Stat) => void; onClose: () => void; onSetup: () => void; onTest: () => void }) {
-  const full = r.need(p.level);
+function Status({ p, onSpend, onClose, onSetup, onTest, onErase }: { p: r.Progress; onSpend: (s: r.Stat) => void; onClose: () => void; onSetup: () => void; onTest: () => void; onErase: () => void }) {
+  const full = r.need(p.level), [sure, setSure] = useState(false);
   return <div className="screen">
     <div className="bar"><h1 className="title">Status</h1><button className="btn btn--text" onClick={onClose}>Close</button></div>
     <div className="window">
@@ -129,7 +130,9 @@ function Status({ p, onSpend, onClose, onSetup, onTest }: { p: r.Progress; onSpe
       <div className="window__foot"><span className="label" aria-live="polite">{p.points ? `${many(p.points, 'point')} to spend` : 'No points to spend'}</span><span className="quiet">{many(p.streak, 'day')} in a row</span></div>
     </div>
     <p className="quiet push">Nilai calls at {p.callTime} if this page is open. A closed web page can't ring.</p>
-    <div className="screen__foot"><button className="btn btn--soft wide" onClick={onTest}>Try a test call</button><button className="btn btn--text" onClick={onSetup}>Change my plan</button></div>
+    <div className="screen__foot"><button className="btn btn--soft wide" onClick={onTest}>Try a test call</button><button className="btn btn--text" onClick={onSetup}>Change my plan</button>
+      {sure ? <div className="notice notice--problem wide" role="alert"><p>This erases your level, streak, plan and notes. You can't undo it.</p><button className="btn btn--soft" onClick={onErase}>Yes, start over</button><button className="btn btn--text" onClick={() => setSure(false)}>Keep my progress</button></div>
+        : <button className="btn btn--text" onClick={() => setSure(true)}>Start over</button>}</div>
   </div>;
 }
 
@@ -139,10 +142,22 @@ const LangSelect = ({ value, onChange }: { value: Lang; onChange: (l: Lang) => v
       {(Object.keys(LANGS) as Lang[]).filter(l => speaks(l) === v).map(l => <option key={l} value={l}>{l === 'en' ? 'English' : `${LANGS[l].self} (${LANGS[l].name})`}</option>)}</optgroup>)}</select>;
 
 /** The first time it only asks what the chosen goal needs. Later it can change everything. */
-function Setup({ p, first, onSave, onCancel, onErase }: { p: r.Progress; first: boolean; onSave: (p: r.Progress) => void; onCancel?: () => void; onErase: () => void }) {
+function Setup({ p, first, onSave, onCancel }: { p: r.Progress; first: boolean; onSave: (p: r.Progress) => void; onCancel?: () => void }) {
   const [f, setF] = useState({ lang: p.lang, goal: p.goal as Goal, blocker: p.blocker, minutes: p.minutes, topic: p.topic, exam: p.exam, callTime: p.callTime, notes: p.notes });
-  const [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), [sure, setSure] = useState(false);
-  const form = useRef<HTMLFormElement>(null);
+  const [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
+  const form = useRef<HTMLFormElement>(null), [reading, setReading] = useState('');
+  const photos = async (files: File[]) => {
+    setProblem('');
+    try {
+      for (const [i, file] of files.slice(0, 5).entries()) {
+        setReading(files.length > 1 ? `Reading page ${i + 1} of ${Math.min(files.length, 5)}` : 'Reading the page');
+        const page = await readPhoto(file);
+        setF(x => { const old = x.notes.trim(); return { ...x, notes: `${old}${old && '\n\n'}${page}`.slice(0, 8000) }; });
+      }
+      if (files.length > 5) setProblem('Nilai read the first 5 photos. Add the rest now.');
+    } catch (e) { setProblem(e instanceof Error ? e.message : 'Try again.'); }
+    setReading('');
+  };
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const studies = f.goal === 'exam' || f.goal === 'skill', length = f.notes.trim().length;
   const remakes = length > 0 && (f.notes.trim() !== p.notes || f.lang !== p.lang);
@@ -169,14 +184,15 @@ function Setup({ p, first, onSave, onCancel, onErase }: { p: r.Progress; first: 
         <label className="field">How should Nilai speak?<LangSelect value={f.lang} onChange={lang => setF({ ...f, lang })} /></label></>}
       {(studies || !first) && <label className="field">What are you studying?<input required={studies || length > 0} maxLength={60} placeholder="Physics, chapter 3" value={f.topic} onChange={set('topic')} /></label>}
       <div className="two"><label className="field">Daily call<input type="time" required min="06:00" max="21:59" value={f.callTime} onChange={set('callTime')} /></label>
-        {f.goal === 'exam' && <label className="field">Exam date, if you know it<input type="date" value={f.exam} onChange={set('exam')} /></label>}</div>
+        {f.goal === 'exam' && <label className="field">Exam date (optional)<input type="date" value={f.exam} onChange={set('exam')} /></label>}</div>
       {first && <p className="quiet">Pick a time you are usually free. Nilai rings while this page is open.</p>}
-      {(studies || !first) && <><label className="field">Your notes<textarea name="notes" required={first} rows={first ? 7 : 9} minLength={120} maxLength={8000} value={f.notes} onChange={set('notes')} aria-describedby="count" /></label>
-        <p className="quiet" id="count">{length < 120 ? 'Paste at least a paragraph, in full sentences.' : `${length} of 8000 characters`}{p.notes && remakes && ' New notes replace your old questions.'}</p></>}
+      {(studies || !first) && <><label className="btn btn--soft photo" data-busy={!!reading}><input type="file" accept="image/*" multiple disabled={!!reading || busy} onChange={e => { const files = [...e.target.files ?? []]; e.target.value = ''; if (files.length) void photos(files); }} /><span role="status">{reading || 'Add photos of your book or notes'}</span></label>
+          <p className="quiet">Sarvam reads the photos and keeps them for up to 45 days. Leave out anything private.</p>
+        <label className="field">Your notes<textarea name="notes" required={first} rows={first ? 7 : 9} minLength={120} maxLength={8000} value={f.notes} onChange={set('notes')} aria-describedby="count" /></label>
+        <p className="quiet" id="count">{length < 120 ? 'Add a photo, or paste at least a paragraph in full sentences.' : `${length} of 8000 characters. Fix anything the photo got wrong.`}{p.notes && remakes && ' New notes replace your old questions.'}</p></>}
     </div>
     <div className="screen__foot">{problem && <div className="notice notice--problem wide" role="alert"><p>{problem}</p></div>}
-      <button className="btn btn--main" disabled={busy}>{busy ? (remakes ? 'Reading your notes' : 'Saving') : remakes || (first && studies) ? 'Make my quests' : first ? 'Start my quests' : 'Save'}</button>
-      {first && studies && <button type="button" className="btn btn--text" disabled={busy} onClick={() => void save(true)}>Add notes later</button>}
-      {onCancel && <button type="button" className="btn btn--text" onClick={() => sure ? onErase() : setSure(true)}>{sure ? 'Yes, erase my level and notes' : 'Erase everything'}</button>}</div>
+      <button className="btn btn--main" disabled={busy || !!reading}>{busy ? (remakes ? 'Reading your notes' : 'Saving') : remakes || (first && studies) ? 'Make my quests' : first ? 'Start my quests' : 'Save'}</button>
+      {first && studies && <button type="button" className="btn btn--text" disabled={busy || !!reading} onClick={() => void save(true)}>Add notes later</button>}</div>
   </form>;
 }

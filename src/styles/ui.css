@@ -93,7 +93,7 @@ body.nilai { margin: 0; }
 /* Colour fills the window, content stays readable */
 #root > .screen { min-height: 100vh; min-height: 100dvh; padding-inline: max(var(--s5), calc((100% - var(--page)) / 2)); }
 .stack-3 { display: grid; gap: var(--s4); }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s4); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s4); }
 .push { margin-top: var(--s5); }
 .gap { margin-bottom: var(--s4); }
 .wide { width: 100%; }
@@ -110,6 +110,10 @@ body.nilai { margin: 0; }
 .field { display: grid; gap: var(--s2); font-size: var(--t-label); font-weight: var(--w-medium); }
 .field :is(input, select, textarea) { width: 100%; min-width: 0; min-height: var(--tap); padding: var(--s3) var(--s4); border: 1px solid var(--edge); border-radius: var(--r-row); background: var(--paper); color: var(--ink); font: var(--w-regular) var(--t-body)/1.5 var(--font); }
 .field textarea { resize: vertical; }
+.photo { position: relative; width: 100%; }
+.photo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.photo:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.photo[data-busy='true'] { color: var(--muted); }
 .field ::placeholder { color: var(--muted); }
 
 /* First questions */

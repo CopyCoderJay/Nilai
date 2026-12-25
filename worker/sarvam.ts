@@ -8,10 +8,10 @@ export class SarvamError extends Error {
   constructor(status: number) { super(`Sarvam ${status}`); this.status = status; }
 }
 
-async function call(key: string, path: string, init: { body: BodyInit; headers?: Record<string, string> }): Promise<Response> {
+async function call(key: string, path: string, init: { body?: BodyInit; headers?: Record<string, string> }): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(BASE + path, {
-      method: 'POST', body: init.body, signal: AbortSignal.timeout(60_000),
+      method: init.body ? 'POST' : 'GET', body: init.body, signal: AbortSignal.timeout(60_000),
       headers: { ...init.headers, 'api-subscription-key': key }
     });
     if (res.ok) return res;
@@ -56,11 +56,35 @@ export async function translate(key: string, text: string, from: Lang, to: Lang)
   return ((await res.json() as { translated_text?: string }).translated_text ?? '').trim();
 }
 
+interface Pages { documents?: { pages?: { blocks?: { text?: string; reading_order?: number }[] }[] }[] }
+/** Printed lines are joined back into sentences, because questions are proved by whole sentences. */
+export const pageText = (r: Pages) => (r.documents ?? []).flatMap(d => d.pages ?? [])
+  .flatMap(p => [...(p.blocks ?? [])].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)).map(b => b.text ?? ''))
+  .join('\n\n').replace(/<\/?[a-z][^>]*>/gi, ' ').split(/\n\s*\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
+
+/** Reads a photo of a page. No language is sent: a Tamil speaker's textbook is often in English, and it reads both. */
+export async function readPage(key: string, photo: Blob): Promise<string> {
+  const form = new FormData();
+  form.set('file', photo, 'page.jpg'); form.set('content_type', 'mixed'); form.set('auto_orient', 'true');
+  const { job_id } = await (await call(key, '/doc-ai/v1/job/parse', { body: form })).json() as { job_id: string };
+  const job = `/doc-ai/v1/job/${encodeURIComponent(job_id)}`;
+  for (let i = 0; i < 40; i++) { // usually 3 seconds
+    await new Promise(r => setTimeout(r, 1000));
+    const { status } = await (await call(key, `${job}/status`, {})).json() as { status: string };
+    if (status === 'completed' || status === 'partially_completed') return pageText(await (await call(key, `${job}/results`, {})).json() as Pages);
+    if (status === 'failed' || status === 'rejected') break;
+  }
+  throw new SarvamError(504);
+}
+
+/** Bulbul v4 Flash skips small raised and lowered characters: x² was read as "x". It does read x^2 and CO2. */
+export const readable = (s: string) => s.replace(/[⁰¹²³⁴-⁹⁺⁻ⁿ]+/g, m => '^' + m.normalize('NFKC').replace('\u2212', '-')).replace(/[₀-₉]+/g, m => m.normalize('NFKC'));
+
 export async function speak(key: string, text: string, lang: Lang): Promise<string> {
   const { code, voice } = LANGS[lang];
   if (!voice) throw new Error(`no voice for ${lang}`);
   const res = await call(key, '/text-to-speech', json({
-    model: 'bulbul:v4-flash', text, language_code: code, speaker: voice, output_audio_codec: 'mp3'
+    model: 'bulbul:v4-flash', text: readable(text), language_code: code, speaker: voice, output_audio_codec: 'mp3'
   }));
   const data = await res.json() as { audios?: string[] };
   if (!data.audios?.[0]) throw new SarvamError(502);
