@@ -34,7 +34,7 @@
 | **P1** | **Your own quests:** a to-do, a timer or an exercise, once or every day, made by hand or by the copilot. 10 XP each, up to 5 a day, 20 in the list. A daily one joins the daily quest and gives 20 XP | Sizes stay inside safe limits |
 | **P1** | **Questions from a topic alone:** Nilai writes a short lesson and questions, and says that it wrote them | Ready in a few seconds, in the background. Unsafe topics are refused |
 | **P1** | **Several subjects:** up to 5, each with its own notes, exam date and questions. The daily questions take turns between them | Changing or removing one never touches the others |
-| **P1** | **23 languages:** 11 with a voice. The other 12 are heard and shown in the person's language, and the voice speaks English until Bulbul supports them | Questions, marks, calls and chat all work in the chosen language. Menus stay in English for now |
+| **P1** | **23 languages:** 11 with a voice. The other 12 are heard and shown in the person's language, and the voice speaks English until Bulbul supports them | Questions, marks, calls and chat all work in the chosen language. Menus are in Tamil, Hindi and English. The other languages show English menus until their list is added in `src/words/` |
 | **P1** | **Copilot chat:** explains notes, plans the week, gets people started, makes quests, adds or removes subjects and quests, changes the call time, study time and exercise, up to 4 at once, and offers one next step as a button | A tap approves them. Code drops any change outside the app's limits or for something the person does not have. It never starts a quest or gives XP. Danger, health, unsafe and off-topic messages get our fixed words, not the model's |
 | **P1** | **In-app study call:** rings at your time while the page is open, a real spoken conversation, takes "10 minutes later" | It rings, listens, replies and starts the quest |
 | **Later** | **Real phone call** through Voice Agents | A real phone rings at the set minute |
@@ -166,6 +166,7 @@ src/                    the app
   components/           parts used by several screens: Kolam, Mic, LangSelect
   lib/rules.ts          XP, levels, streaks, review dates, boss health
   lib/plans.ts          goals, their questions, blockers and the first plan
+  lib/words.ts, words/  the menus in each language
   lib/api.ts            every request to the Worker
   lib/audio.ts          record, play and ring
   styles/               tokens.css, ui.css
@@ -216,7 +217,7 @@ Commit and push **every day** (15 points).
 - [x] T22 Personalised start (`src/lib/plans.ts`, `src/screens/Start.tsx`)
 - [x] T24 All Sarvam languages, copilot chat with guardrails, limits, desktop layout
 - [x] T26 Photo notes
-- [ ] T25 A native speaker checks the fixed lines in `shared/phrases.ts`, the crisis line first
+- [ ] T25 A native speaker checks the fixed lines in `shared/phrases.ts`, the crisis line first, and the menus in `src/words/`
 - [ ] T23 Not agreed yet: "Beat my boss" link for friends
 - [ ] T18 Error states, manifest, accessibility
 

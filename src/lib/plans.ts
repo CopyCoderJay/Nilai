@@ -1,9 +1,10 @@
 import type { Blocker, Goal, Lang, Move, NewQuest } from '../../shared/types.ts';
 import { MOVES, moveName } from '../../shared/quests.ts';
 import * as r from './rules.ts';
+import type { Word } from './words.ts';
 
 /** Any number of these. They only decide what the daily quest holds. Every activity stays open to everyone. */
-export const GOALS: Record<Goal, { label: string; hint: string }> = {
+export const GOALS: Record<Goal, { label: Word; hint: Word }> = {
   exam: { label: 'Study for an exam', hint: 'Questions on your subjects, out loud' },
   skill: { label: 'Learn a skill', hint: 'A language, coding, anything' },
   fitness: { label: 'Get fitter', hint: 'Exercises, counted aloud' },
@@ -13,7 +14,7 @@ const focus = (name: string, amount: number): NewQuest => ({ kind: 'focus', name
 const todo = (name: string): NewQuest => ({ kind: 'do', name, amount: 0, move: 'squats', daily: true });
 const move = (m: Move): NewQuest => ({ kind: 'body', name: '', amount: Math.round(10 * MOVES[m].share), move: m, daily: true });
 /** The second question is different for each goal. The picks become the daily quest, and nothing else is added to them. */
-export const DETAILS: Record<Goal, { ask: string; why: string; blocker: string } & ({ hint: string; examples: string[] } | { own?: string; picks: { label: string; hint: string; quest: NewQuest }[] })> = {
+export const DETAILS: Record<Goal, { ask: Word; why: Word; blocker: Word } & ({ hint: Word; examples: string[] } | { own?: Word; picks: { label: Word; hint: string; quest: NewQuest }[] })> = {
   exam: { ask: 'What are you studying?', why: 'Add up to 3 subjects. Nilai writes your first questions right away.', blocker: 'What makes studying hard?',
     hint: 'Class 12 physics, electricity', examples: ['Class 10 science', 'NEET biology', 'JEE physics', 'UPSC Indian polity'] },
   skill: { ask: 'What do you want to learn?', why: 'Add up to 3. Nilai writes your first questions right away.', blocker: 'What gets in the way of learning?',
@@ -27,7 +28,7 @@ export const DETAILS: Record<Goal, { ask: string; why: string; blocker: string }
     { label: 'Sleep on time', hint: 'Phone away before bed', quest: todo('Put my phone away before bed') }, { label: 'Calm my mind', hint: '5 quiet minutes', quest: focus('Sit quietly and breathe', 5) }] }
 };
 /** What the System says back is in shared/phrases.ts, in every language. */
-export const BLOCKERS: Record<Blocker, { label: string; fit?: string; change: string }> = {
+export const BLOCKERS: Record<Blocker, { label: Word; fit?: Word; change: Word }> = {
   phone: { label: 'My phone', change: 'The timer comes first, with the phone out of reach.' },
   start: { label: "I don't know where to start", fit: "I don't know what to do", change: 'Do only the first one now. The rest can wait.' },
   forget: { label: 'I forget what I study', change: 'Questions come first. The ones you miss come back.' },

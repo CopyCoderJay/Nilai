@@ -1,5 +1,9 @@
 import type { Change, Move, NewQuest } from './types.ts';
 
+/** Says a fixed English line, perhaps in another language. Plain `fill` keeps the English, which is what the Worker and saved data use. */
+export type Say = (line: string, values?: Record<string, string | number>) => string;
+export const fill: Say = (line, values) => line.replace(/\{(\w+)\}/g, (all, k) => String(values?.[k] ?? all));
+
 /** `share` turns the squat count for a level into a fair count for this exercise. `pace` is milliseconds for each one. */
 export const MOVES: Record<Move, { label: string; trains: string; pace: number; share: number }> = {
   squats: { label: 'squats', trains: 'Legs', pace: 2500, share: 1 },
@@ -11,8 +15,8 @@ export const MOVES: Record<Move, { label: string; trains: string; pace: number; 
 };
 export const MOST = 25; // the voice counts to 25, and that is plenty for one set
 export const isMove = (v: unknown): v is Move => typeof v === 'string' && Object.hasOwn(MOVES, v);
-export const moveName = (move: Move, n: number) => move === 'plank' ? `${n} second plank` : `${n} ${MOVES[move].label}`;
-export const questName = (q: NewQuest) => q.kind === 'body' ? moveName(q.move, q.amount) : q.kind === 'focus' && !q.name.includes(String(q.amount)) ? `${q.name || 'Focus'}, ${q.amount} minutes` : q.name;
+export const moveName = (move: Move, n: number, say: Say = fill) => move === 'plank' ? say('{n} second plank', { n }) : `${n} ${say(MOVES[move].label)}`;
+export const questName = (q: NewQuest, say: Say = fill) => q.kind === 'body' ? moveName(q.move, q.amount, say) : q.kind === 'focus' && !q.name.includes(String(q.amount)) ? say('{name}, {n} minutes', { name: say(q.name || 'Focus'), n: q.amount }) : say(q.name);
 
 /** One quest from the form or from the copilot. Sizes stay inside safe limits whoever wrote it. */
 export function cleanQuest(v: unknown): NewQuest | null {
@@ -24,9 +28,9 @@ export function cleanQuest(v: unknown): NewQuest | null {
   return q.kind === 'do' && name ? { kind: 'do', name, move: 'squats', amount: 0, daily } : null;
 }
 
-const CHANGES: Record<Change['what'], (v: string) => string> = {
-  remove: v => `Remove "${v}"`, subject: v => `Study ${v}`, drop: v => `Remove ${v} and its questions`,
-  call: v => `Daily call at ${v}`, minutes: v => `${v} minutes of study a day`, exercise: v => `Daily exercise: ${isMove(v) ? MOVES[v].label : v}`
+const CHANGES: Record<Change['what'], (v: string, say: Say) => string> = {
+  remove: (name, say) => say('Remove "{name}"', { name }), subject: (name, say) => say('Study {name}', { name }), drop: (name, say) => say('Remove {name} and its questions', { name }),
+  call: (time, say) => say('Daily call at {time}', { time }), minutes: (n, say) => say('{n} minutes of study a day', { n }), exercise: (v, say) => `${say('Daily exercise')}: ${isMove(v) ? say(MOVES[v].label) : v}`
 };
 /** What a prepared change says before the person approves it. Our words, not the model's. */
-export const changeName = (c: Change) => CHANGES[c.what](c.value);
+export const changeName = (c: Change, say: Say = fill) => CHANGES[c.what](c.value, say);

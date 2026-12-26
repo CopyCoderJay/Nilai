@@ -42,7 +42,7 @@ In manhwa, the hero gets a System: daily quests, levels, and a voice that won't 
 | **Sarvam Translate** | The 12 languages the chat model doesn't cover |
 | **Document AI** | Reading photos of textbooks and handwritten notes |
 
-**23 languages:** 22 Indian languages and English. Nilai understands all of them and speaks 11. For the rest it shows your language and speaks English. Menus are in English for now.
+**23 languages:** 22 Indian languages and English. Nilai understands all of them and speaks 11. For the rest it shows your language and speaks English. Menus are in Tamil, Hindi and English, and more are coming.
 
 ```
 Your voice -> Saaras -> Prism picks the mark -> 105B says what was missing -> Bulbul reads the next question
@@ -95,7 +95,7 @@ Needs [Node 24](https://nodejs.org) and a [Sarvam API key](https://docs.sarvam.a
 |---|---|
 | `npm test` | Rules and server checks. Free |
 | `npm run mark-check` | How well answers are marked. Uses a little credit |
-| `npm run chat-check` | Tries to break the assistant with 57 test requests. Uses a little credit |
+| `npm run chat-check` | Tries to break the assistant with 59 test requests. Uses a little credit |
 
 ## Deploy
 

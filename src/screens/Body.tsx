@@ -3,6 +3,7 @@ import { speaks } from '../../shared/langs.ts';
 import { MOVES, moveName } from '../../shared/quests.ts';
 import type { Lang, Move } from '../../shared/types.ts';
 import { beep, hush, keepAwake, playFile, warmFiles } from '../lib/audio.ts';
+import { t, tr } from '../lib/words.ts';
 
 const LEAD = 7;
 
@@ -23,11 +24,11 @@ export function Body({ move, target, lang, onDone, onStop }: { move: Move; targe
     return () => clearTimeout(id);
   }, [going, n, end]);
   return <div className="screen">
-    <div className="bar"><h1 className="title">{moveName(move, target)}</h1><button className="btn btn--text" onClick={onStop}>Stop</button></div>
-    <div className="middle stack-3">{ready && <h2 className="head">Put your phone down and get ready</h2>}
-      <p className="count" role="timer" aria-label={ready ? `Starts in ${-n}` : `${n} of ${target}`}>{Math.abs(n)}</p>
-      <p className="title">{end ? (plank ? `${target} seconds held` : `All ${target} done`) : ready ? 'Starts by itself' : `of ${target}${plank ? ' seconds' : ''}`}</p></div>
-    <p className="quiet center">{end ? 'Sit down and breathe for a minute.' : plank ? 'Keep breathing. Stop if anything hurts.' : 'Go at the pace of the voice. Stop if anything hurts.'}</p>
-    <div className="screen__foot">{end ? <button className="btn btn--main" onClick={onDone}>Finish quest</button> : <button className="btn btn--soft wide" onClick={() => setGoing(!going)}>{going ? 'Pause' : 'Carry on'}</button>}</div>
+    <div className="bar"><h1 className="title">{moveName(move, target, tr)}</h1><button className="btn btn--text" onClick={onStop}>{t('Stop')}</button></div>
+    <div className="middle stack-3">{ready && <h2 className="head">{t('Put your phone down and get ready')}</h2>}
+      <p className="count" role="timer" aria-label={ready ? t('Starts in {n}', { n: -n }) : t('{n} of {of}', { n, of: target })}>{Math.abs(n)}</p>
+      <p className="title">{end ? (plank ? t('{n} seconds held', { n: target }) : t('All {n} done', { n: target })) : ready ? t('Starts by itself') : t(plank ? 'of {n} seconds' : 'of {n}', { n: target })}</p></div>
+    <p className="quiet center">{end ? t('Sit down and breathe for a minute.') : plank ? t('Keep breathing. Stop if anything hurts.') : t('Go at the pace of the voice. Stop if anything hurts.')}</p>
+    <div className="screen__foot">{end ? <button className="btn btn--main" onClick={onDone}>{t('Finish quest')}</button> : <button className="btn btn--soft wide" onClick={() => setGoing(!going)}>{going ? t('Pause') : t('Carry on')}</button>}</div>
   </div>;
 }

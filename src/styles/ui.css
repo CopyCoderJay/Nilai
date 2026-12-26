@@ -11,6 +11,7 @@
 .bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); gap: var(--s3); }
 
 .head { font-size: var(--t-head); line-height: 1.25; font-weight: var(--w-strong); letter-spacing: -0.02em; text-wrap: balance; }
+:lang(ta) .head, :lang(hi) .head { letter-spacing: 0; line-height: 1.4; } /* joined letters and tall signs need the room */
 .title { font-size: var(--t-title); line-height: 1.35; font-weight: var(--w-strong); }
 .voice { font-size: var(--t-voice); line-height: 1.45; font-weight: var(--w-medium); text-wrap: balance; overflow-wrap: anywhere; }
 .label { font-size: var(--t-label); font-weight: var(--w-medium); }
@@ -42,6 +43,8 @@
 
 /* The System's window: the only sharp, dark surface. Used only when the System speaks */
 .window { position: relative; display: grid; gap: var(--s3); padding: var(--s5); border-radius: var(--r-window); background: var(--ink); color: var(--paper); animation: open var(--move) var(--out) both; }
+.window { grid-template-columns: minmax(0, 1fr); }
+.window, .choice, .btn, .notice { overflow-wrap: anywhere; } /* a long word breaks before it leaves its box */
 .window::before { content: ""; position: absolute; inset: 6px; border: 1px solid var(--amber); pointer-events: none; }
 .window .quiet { color: var(--fog); }
 .window :focus-visible, .call :focus-visible { outline-color: var(--amber); }

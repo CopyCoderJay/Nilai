@@ -18,7 +18,9 @@ src/                    the app
   screens/              one file per screen
   components/           parts used by several screens: Kolam, Mic, LangSelect, Icon
   lib/rules.ts          XP, levels, streaks, review dates, boss health
-  lib/plans.ts          goals, blockers and sample questions
+  lib/plans.ts          goals, blockers and the first plan
+  lib/words.ts          t() for fixed menu lines, tr() for lines known only while running
+  words/                the menus in each language. English is the key
   lib/api.ts            every request to the Worker
   lib/audio.ts          record, play and ring
   styles/               tokens.css, ui.css
@@ -63,6 +65,7 @@ The models only mark. Code decides the XP, the level and whether the boss is bea
 | Always | `npm test` and `npm run build` |
 | After changing `chatPrompt` | `npm run chat-check` (uses credit) |
 | After changing how marking works | `npm run mark-check` (uses a little credit) |
+| After changing a menu line | Change it in every file in `src/words/`. The build fails if one is missing |
 | After changing fixed lines | `npm run phrases` (uses credit), then read the helpline numbers |
 
 ## Ask the owner first

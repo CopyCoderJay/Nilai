@@ -113,6 +113,8 @@ test('chat: a button that is not there is not mentioned', () => {
   const said = (reply: string, action = 'none') => { const c = cleanChat({ kind: 'ok', reply, action }); return 'reply' in c && c.reply; };
   assert.equal(said('Current grows with voltage. Tap the button below to start.'), 'Current grows with voltage.');
   assert.equal(said('சரி. கீழ இருக்க button-அ tap பண்ணு.'), 'சரி.');
+  for (const x of ['मैंने कॉल सेट कर दी है। नीचे का बटन टैप करें।', 'மாத்திட்டேன். கீழே உள்ள button-அ tap பண்ணுங்க.']) assert.throws(() => cleanChat({ kind: 'ok', reply: x }, undefined, true), /empty promise/, x); // the first try is asked again
+  assert.equal(said('आज 5 सवाल करो। नीचे का बटन टैप करें।'), 'आज 5 सवाल करो।'); // the second loses that sentence
   assert.equal(said('Good. Tap the button below.', 'focus'), 'Good. Tap the button below.');
 });
 test('chat: history and plan are checked', () => {

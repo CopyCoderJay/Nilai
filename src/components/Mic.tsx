@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { hush, listen, type Take } from '../lib/audio.ts';
+import { t } from '../lib/words.ts';
 
 type Mic = 'ready' | 'listening' | 'thinking';
-export const errorText = (e: unknown) => e instanceof Error ? e.message : 'Something went wrong. Try again.';
+export const errorText = (e: unknown) => e instanceof Error ? e.message : t('Something went wrong. Try again.');
 
 /** One microphone per screen. Everything stops when the screen closes. */
 export function useMic() {
@@ -24,7 +25,7 @@ export function useMic() {
       const audio = await take.current.done;
       take.current = null;
       if (signal.aborted) return;
-      if (!audio) { setMic('ready'); return setProblem("I can't hear you. Move closer to your phone and tap to try again."); }
+      if (!audio) { setMic('ready'); return setProblem(t("I can't hear you. Move closer to your phone and tap to try again.")); }
       await work(() => use(audio));
     } catch (e) { take.current = null; if (!signal.aborted) { setMic('ready'); setProblem(errorText(e)); } }
   };
@@ -32,7 +33,7 @@ export function useMic() {
 }
 
 export function MicButton({ mic, ready, onClick }: { mic: Mic; ready: string; onClick: () => void }) {
-  const words = { ready, listening: 'Listening. Tap when you finish', thinking: 'Thinking' }[mic];
+  const words = { ready, listening: t('Listening. Tap when you finish'), thinking: t('Thinking') }[mic];
   return <>
     <button className="mic" data-state={mic} aria-label={words} disabled={mic === 'thinking'} onClick={onClick}>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

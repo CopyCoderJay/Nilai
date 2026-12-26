@@ -1,4 +1,5 @@
-import { MOST, MOVES, moveName, questName } from '../../shared/quests.ts';
+import { MOST, MOVES, moveName, questName, type Say } from '../../shared/quests.ts';
+import { tr } from './words.ts';
 import type { Blocker, Change, Goal, Lang, Mark, Move, NewQuest, Question } from '../../shared/types.ts';
 
 export type Stat = 'Memory' | 'Focus' | 'Strength' | 'Will';
@@ -27,7 +28,7 @@ const REWARD: Record<Quest, Stat> = { recall: 'Memory', focus: 'Focus', body: 'S
 export const dateOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (date: string, n: number) => { const [y, m, d] = date.split('-').map(Number); return dateOf(new Date(y, m - 1, d + n)); };
 export const today = () => dateOf(new Date());
-export const many = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const many = (n: number, word: 'question' | 'subject' | 'day' | 'point' | 'daily quest', say: Say = tr) => say(`{n} ${word}${n === 1 ? '' : 's'}`, { n });
 const newDay = (date: string, recovery: Day['recovery'] = 'none'): Day => ({ date, call: false, quests: { recall: false, focus: false, body: false }, boss: false, recovery });
 
 export const fresh = (today: string): Progress => ({
@@ -57,11 +58,11 @@ export function questsFor(p: Chosen): Quest[] {
 }
 export interface Item { id: string; kind: Quest | 'do'; name: string; done: boolean; task?: Task }
 /** Today's whole list: built-in quests, then the person's own daily ones. With a distracting phone, timers come first. */
-export function items(p: Progress): Item[] {
+export function items(p: Progress, say: Say = tr): Item[] {
   const { quests } = p.day, asked = p.subjects.filter(s => p.cards.some(c => c.of === s.id)).map(s => s.topic);
-  const names: Record<Quest, string> = { recall: `${many(Math.min(p.cards.length, goalFor(p, 'recall')), 'question')} on ${asked.length > 2 ? many(asked.length, 'subject') : asked.join(' and ')}`, focus: `${goalFor(p, 'focus')} minutes ${p.subjects.length === 1 ? `on ${p.subjects[0].topic}` : p.subjects.length ? 'of study' : 'of focus'}`, body: quests.body ? 'Exercise' : moveName(p.move, goalFor(p, 'body')) };
+  const names: Record<Quest, string> = { recall: say('{questions} on {topics}', { questions: many(Math.min(p.cards.length, goalFor(p, 'recall')), 'question', say), topics: asked.length > 2 ? many(asked.length, 'subject', say) : asked.length > 1 ? say('{a} and {b}', { a: asked[0], b: asked[1] }) : asked.join('') }), focus: say(p.subjects.length === 1 ? '{n} minutes on {topic}' : p.subjects.length ? '{n} minutes of study' : '{n} minutes of focus', { n: goalFor(p, 'focus'), topic: p.subjects[0]?.topic ?? '' }), body: quests.body ? say('Exercise') : moveName(p.move, goalFor(p, 'body'), say) };
   const all: Item[] = [...questsFor(p).map(q => ({ id: q, kind: q, name: names[q], done: quests[q] })),
-    ...p.tasks.filter(t => t.daily).map(t => ({ id: t.id, kind: t.kind, name: questName(t), done: t.done === p.day.date, task: t }))];
+    ...p.tasks.filter(t => t.daily).map(t => ({ id: t.id, kind: t.kind, name: questName(t, say), done: t.done === p.day.date, task: t }))];
   return p.blocker === 'phone' ? [...all.filter(x => x.kind === 'focus'), ...all.filter(x => x.kind !== 'focus')] : all;
 }
 export const nextItem = (p: Progress) => items(p).find(x => !x.done);
@@ -72,7 +73,7 @@ export const allDone = (p: Progress) => !!p.day.paid || !nextItem(p);
 /** Pays 3 points and the streak once, when the last thing on today's list is done. */
 const settle = (p: Progress): Progress => allDone(p) && !p.day.paid ? { ...p, points: p.points + 3, streak: p.streak + 1, day: { ...p.day, paid: true } } : p;
 /** What a call is about: the subject that is most due, or the next thing on the list. */
-export const subject = (p: Progress) => (p.subjects.find(s => s.id === daily(p.cards, 1, p.day.date)[0]?.of) ?? p.subjects[0])?.topic ?? nextItem(p)?.name ?? 'your daily quest';
+export const subject = (p: Progress) => (p.subjects.find(s => s.id === daily(p.cards, 1, p.day.date)[0]?.of) ?? p.subjects[0])?.topic ?? nextItem(p)?.name ?? tr('your daily quest');
 /** Progress saved when Nilai knew one goal and one subject. Everything is kept, exercise too. */
 type Old = Progress & { goal?: Goal | ''; topic?: string; exam?: string; notes?: string; ai?: boolean; remake?: boolean };
 export function adopt({ goal, topic = '', exam = '', notes = '', ai = false, remake = false, ...p }: Old): Progress {

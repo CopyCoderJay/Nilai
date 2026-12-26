@@ -1,11 +1,12 @@
+import { t, tr } from './words.ts';
 import type { About, CallAction, Change, ChatAction, Lang, Mark, NewQuest, Question } from '../../shared/types.ts';
 
 async function post<T>(path: string, body: BodyInit, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try { res = await fetch(path, { method: 'POST', body, signal, headers: typeof body === 'string' ? { 'content-type': 'application/json' } : undefined }); }
-  catch (e) { if (signal?.aborted) throw e; throw new Error("You're offline. Check your connection and try again."); }
+  catch (e) { if (signal?.aborted) throw e; throw new Error(t("You're offline. Check your connection and try again.")); }
   const data = await res.json().catch(() => ({})) as T & { error?: string };
-  if (!res.ok) throw new Error(data.error ?? 'The System did not answer. Try again.');
+  if (!res.ok) throw new Error(tr(data.error ?? 'The System did not answer. Try again.'));
   return data;
 }
 const form = (o: Record<string, string | Blob>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
@@ -24,7 +25,7 @@ export const chatTurn = (o: { message: string; lang: Lang; notes: string; histor
 /** Shrinks the photo first, so it uploads fast on mobile data and its location data is left behind. */
 export async function readPhoto(file: File): Promise<string> {
   let bmp: ImageBitmap;
-  try { bmp = await createImageBitmap(file); } catch { throw new Error("This photo can't be opened. Use a JPG or PNG."); }
+  try { bmp = await createImageBitmap(file); } catch { throw new Error(t("This photo can't be opened. Use a JPG or PNG.")); }
   const by = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
   c.width = Math.round(bmp.width * by); c.height = Math.round(bmp.height * by);
   const g = c.getContext('2d')!;
@@ -32,7 +33,7 @@ export async function readPhoto(file: File): Promise<string> {
   const jpeg = (q: number) => new Promise<Blob | null>(ok => c.toBlob(ok, 'image/jpeg', q));
   let photo = await jpeg(0.8);
   if (photo && photo.size > 950_000) photo = await jpeg(0.5);
-  if (!photo) throw new Error("This photo can't be opened. Use a JPG or PNG.");
+  if (!photo) throw new Error(t("This photo can't be opened. Use a JPG or PNG."));
   return (await post<{ text: string }>('/api/read', form({ photo }))).text;
 }
 

@@ -103,7 +103,8 @@ export const routes: Record<string, (req: Request, key: string) => Promise<unkno
     const fixed = (kind: 'crisis' | 'health' | 'unsafe' | 'offtopic') => ({ reply: kind === 'crisis' ? crisisLine(lang) : PHRASES[lang][kind], spoken: speaks(lang) ? PHRASES[lang][kind] : PHRASES.en[kind], action: 'none', quests: [], changes: [] });
     const said = await toModel(key, message, lang);
     if (isCrisis(message) || isCrisis(said)) return fixed('crisis');
-    const got = await chat(key, chatPrompt(lang, about, notes), `Chat so far:\n${history.join('\n') || '(none)'}\n\nNewest message from the student: ${JSON.stringify(said)}`, chatSchema, 900, (v: Parameters<typeof cleanChat>[0]) => cleanChat(v, about));
+    let first = true;
+    const got = await chat(key, chatPrompt(lang, about, notes), `Chat so far:\n${history.join('\n') || '(none)'}\n\nNewest message from the student: ${JSON.stringify(said)}`, chatSchema, 900, (v: Parameters<typeof cleanChat>[0]) => { const was = first; first = false; return cleanChat(v, about, was); });
     if ('fixed' in got) return fixed(got.fixed);
     const [out, ...names] = await Promise.all([got.reply, ...got.quests.map(q => q.name)].map(s => toStudent(key, s, lang)));
     return { reply: out.text, spoken: out.spoken, action: got.action, changes: got.changes, quests: got.quests.map((q, i) => ({ ...q, name: names[i].text.slice(0, 60) })) };

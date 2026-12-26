@@ -70,8 +70,9 @@ export function changeLine(v: unknown, about: Pick<About, 'mine' | 'subjects'>):
   if (!found || (what === 'call' && !/^(0[6-9]|1\d|2[01]):[0-5]\d$/.test(found))) return null;
   return { what: what as Change['what'], value: found };
 }
+const BUTTON = /\bbutton|बटन|பட்டன|பொத்தான|బటన|ಬಟನ|ബട്ട|বাটন|বোতাম|બટન|ਬਟਨ|ବଟନ/i, INDIAN = /[\u0900-\u0d7f]/;
 /** Only an "ok" message gets the model's own words. Everything else gets our fixed line, whatever the model wrote. */
-export function cleanChat(v: { kind?: unknown; reply?: unknown; action?: unknown; prepared?: unknown }, about: Pick<About, 'mine' | 'subjects'> = { mine: [], subjects: [] }): { fixed: Exclude<ChatKind, 'ok'> } | { reply: string; action: ChatAction; quests: NewQuest[]; changes: Change[] } {
+export function cleanChat(v: { kind?: unknown; reply?: unknown; action?: unknown; prepared?: unknown }, about: Pick<About, 'mine' | 'subjects'> = { mine: [], subjects: [] }, first = false): { fixed: Exclude<ChatKind, 'ok'> } | { reply: string; action: ChatAction; quests: NewQuest[]; changes: Change[] } {
   if (v.kind === 'crisis' || v.kind === 'health' || v.kind === 'unsafe' || v.kind === 'offtopic') return { fixed: v.kind };
   if (v.kind !== 'ok') throw new Error('bad kind');
   const reply = tidy(v.reply, 700).replace(/\b(?:https?:\/\/|www\.)\S+/gi, '').replace(/[*_#`]{2,}/g, '').trim();
@@ -81,7 +82,9 @@ export function cleanChat(v: { kind?: unknown; reply?: unknown; action?: unknown
   const action = !tap && ACTIONS.includes(v.action as ChatAction) ? v.action as ChatAction : 'none';
   // Saying it is done when nothing was prepared would be a lie, so it is asked again.
   if (!tap && action === 'none' && /\bI(?:'ve| have| will|'ll)? (?:just )?(?:mov|remov|delet|add|chang|switch|set)(?:e|ed|d|ted)?\b/i.test(reply)) throw new Error('empty promise');
+  // In an Indian language, pointing at a button is how it claims a change, so the first time that is asked again too.
+  if (first && !tap && action === 'none' && BUTTON.test(reply) && INDIAN.test(reply)) throw new Error('empty promise');
   // It sometimes points at a button that isn't there. That sentence goes, unless it is all there is.
-  const rest = tap || action !== 'none' ? '' : reply.replace(/[^.!?।]*\bbutton[^.!?।]*[.!?।]*/gi, '').trim();
+  const rest = tap || action !== 'none' ? '' : (reply.match(/[^.!?।]+[.!?।]*/g) ?? []).filter(s => !BUTTON.test(s)).join('').trim();
   return { reply: rest || reply, action, quests, changes };
 }

@@ -5,6 +5,7 @@ import { makeQuestions } from './lib/api.ts';
 import { wake } from './lib/audio.ts';
 import type { Answers } from './lib/plans.ts';
 import * as r from './lib/rules.ts';
+import { menus, t } from './lib/words.ts';
 import { Body } from './screens/Body.tsx';
 import { Call } from './screens/Call.tsx';
 import { Chat, type ChatState } from './screens/Chat.tsx';
@@ -40,7 +41,8 @@ export function App() {
   const [chat, setChat] = useState<ChatState>({ log: [], draft: '' });
   const [run, setRun] = useState<r.Run | null>(null), [kind, setKind] = useState<Quest['kind']>('do');
   const [making, setMaking] = useState<Making>({}), turns = useRef<Record<string, number>>({}), [studied, setStudied] = useState('');
-  const level = useRef(p.level);
+  const level = useRef(p.level), shown = p.goals.length ? p.lang : lang;
+  menus(shown); // before any screen is drawn, so every word below is in this language
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(p)); setSaved(true); } catch { setSaved(false); } }, [p]);
   useEffect(() => { const id = setInterval(() => { setNow(new Date()); setP(x => r.roll(x, r.today())); }, 5000); return () => clearInterval(id); }, []);
@@ -48,6 +50,7 @@ export function App() {
   const free = screen === 'today' || screen === 'status' || screen === 'chat';
   useEffect(() => { if (free && p.timer && now.getTime() >= p.timer.ends) setScreen('focus'); }, [free, p.timer, now]);
   useEffect(() => { if (free && !p.timer && r.shouldRing(p, now)) { setTest(false); setScreen('call'); } }, [free, p, now]);
+  useEffect(() => { document.documentElement.lang = shown; }, [shown]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);
 
   const home = () => setScreen('today');
@@ -69,7 +72,7 @@ export function App() {
       const got = await makeQuestions(s.notes ? { notes: s.notes } : { topic: s.topic }, l);
       if (!now()) return;
       setP(c => r.setCards(c, s.id, got.questions, got.notes)); set('');
-    } catch (e) { if (now()) set(e instanceof Error ? e.message : 'Try again.'); }
+    } catch (e) { if (now()) set(e instanceof Error ? e.message : t('Try again.')); }
   };
   /** Keeps a changed plan and writes the questions it still needs. */
   const keep = (x: r.Progress) => { setP(x); for (const s of x.subjects) if (s.remake && (making[s.id] !== 'busy' || !p.subjects.includes(s))) void make(s, x.lang); };
@@ -102,11 +105,11 @@ export function App() {
       onTick={id => reward(x => r.finishTask(x, id))} onRemove={id => setP(x => r.removeTask(x, id))} />;
   } };
   if (!p.goals.length || !['today', 'chat', 'status', 'setup', 'subject', 'new'].includes(screen)) return page();
-  const tabs = [['today', 'Today', 'today'], ['chat', 'Ask Nilai', 'chat'], ['status', 'Level', 'level'], ['setup', 'My plan', 'plan']] as const;
+  const tabs = [['today', t('Today'), 'today'], ['chat', t('Ask Nilai'), 'chat'], ['status', t('Level'), 'level'], ['setup', t('My plan'), 'plan']] as const;
   return <div className="app" data-screen={screen}>
-    <nav className="nav" aria-label="Main"><p className="head nav__name">Nilai</p>
+    <nav className="nav" aria-label={t('Main')}><p className="head nav__name">Nilai</p>
       {tabs.map(([to, name, icon]) => <button key={to} className={`tab tab--${to}`} aria-current={screen === to ? 'page' : undefined} onClick={() => setScreen(to)}><Icon name={icon} />{name}</button>)}
-      <p className="quiet nav__note">Calls you at {p.callTime} while this page is open</p></nav>
+      <p className="quiet nav__note">{t('Calls you at {time} while this page is open', { time: p.callTime })}</p></nav>
     <main className="app__main">{page()}</main>
     <aside className="app__side"><Chat p={p} chat={chat} onChat={setChat} onAction={a => a === 'notes' ? study('') : a === 'plan' ? setScreen('setup') : a === 'recall' ? quiz('recall') : a !== 'none' && go(r.dailyRun(p, a))} onApply={(quests, changes) => keep(r.addTasks(changes.reduce((x, c) => r.applyChange(x, c, new Date()), p), quests))} /></aside>
   </div>;
